@@ -44,6 +44,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import static com.github.mjeanroy.springmvc.view.mustache.commons.io.Files.isUnderRoot;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
 /// Default [MustacheTemplateLoader] implementation. It reads templates with a Spring
@@ -51,6 +52,18 @@ import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreCondit
 ///
 /// Templates are read as UTF-8 by default. A `null` charset means the platform default
 /// charset.
+///
+/// A resolved location must stay under the prefix: [#resolve(String)] rejects a template
+/// name (or the template name a partial alias maps to) that:
+/// - leaves the prefix with `..` segments, such as `../../WEB-INF/web` (a `..` segment that
+///   stays under the prefix, such as `pages/../partials/header`, is accepted);
+/// - starts with a URL scheme, such as `http://example.com/x` or `file:/etc/x`;
+/// - contains an encoded dot, slash or backslash (`%2e`, `%2f` or `%5c`), which some
+///   resource loaders decode after this check.
+///
+/// The prefix itself is not checked: it can use a scheme, such as `classpath:/templates/`.
+/// Since the check compares strings, a prefix should end with `/`: with the prefix
+/// `/templates`, the name `/../templates-old/x` would be accepted.
 ///
 /// Temporary partial aliases are stored per thread, so that concurrent requests do not
 /// see each other's aliases. Other settings (prefix, suffix, charset and permanent partial
@@ -168,10 +181,25 @@ public final class DefaultTemplateLoader implements MustacheTemplateLoader {
 		}
 	}
 
+	/// Resolve the template location from the template name: partial aliases are applied
+	/// first, then the prefix and the suffix are added. The location must stay under the
+	/// prefix (see the class documentation).
+	///
+	/// @param name Template name.
+	/// @return Full template location.
+	/// @throws MustacheTemplateNotFoundException If the resolved location is rejected.
 	@Override
 	public String resolve(String name) {
-		name = resolveTemplateName(name);
-		return formatName(name);
+		final String currentPrefix = prefix;
+		final String location = formatName(resolveTemplateName(name));
+
+		// Check that a resolved template location stays under the prefix
+		if (!isUnderRoot(location, currentPrefix)) {
+			log.debug("Reject template location '{}': it is not under the prefix '{}'", location, currentPrefix);
+			throw new MustacheTemplateNotFoundException(location);
+		}
+
+		return location;
 	}
 
 	@Override

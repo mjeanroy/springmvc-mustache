@@ -28,6 +28,8 @@ import com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheTemplateNo
 import nl.jqno.equalsverifier.EqualsVerifier;
 import nl.jqno.equalsverifier.Warning;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.ResourceLoader;
 
@@ -287,6 +289,89 @@ class DefaultTemplateLoaderTest {
 		String location = mustacheTemplateLoader.resolve(templateName);
 
 		assertThat(location).isEqualTo(prefix + realName + suffix);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+			"../foo",
+			"a/../../foo",
+			"..\\foo",
+			"/templates/../foo",
+			"/templates/../templates-old/foo",
+			"%2e%2e/foo",
+			"%2E%2E/foo",
+			"a%2f..%2f..%2ffoo",
+			"a%5c..%5c..%5cfoo",
+			"http://example.com/foo",
+			"file:/etc/foo",
+			"classpath:foo",
+	})
+	void it_should_reject_template_location_outside_prefix(String templateName) {
+		DefaultTemplateLoader loader = new DefaultTemplateLoader(new DefaultResourceLoader(), "/templates/", ".template.html");
+
+		assertThatThrownBy(() -> loader.resolve(templateName))
+				.isInstanceOf(MustacheTemplateNotFoundException.class)
+				.hasMessageStartingWith("Mustache template ")
+				.hasMessageEndingWith(" does not exist");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+			"../foo",
+			"/../foo",
+			"a/../../foo",
+			"http://example.com/foo",
+	})
+	void it_should_reject_template_location_outside_prefix_without_prefix(String templateName) {
+		DefaultTemplateLoader loader = new DefaultTemplateLoader(new DefaultResourceLoader());
+		assertThatThrownBy(() -> loader.resolve(templateName)).isInstanceOf(
+				MustacheTemplateNotFoundException.class
+		);
+	}
+
+	@Test
+	void it_should_accept_template_location_under_prefix() {
+		DefaultTemplateLoader loader = new DefaultTemplateLoader(new DefaultResourceLoader(), "/templates/", ".template.html");
+
+		assertThat(loader.resolve("foo")).isEqualTo("/templates/foo.template.html");
+		assertThat(loader.resolve("pages/foo")).isEqualTo("/templates/pages/foo.template.html");
+		assertThat(loader.resolve("pages/../foo")).isEqualTo("/templates/pages/../foo.template.html");
+		assertThat(loader.resolve("./foo")).isEqualTo("/templates/./foo.template.html");
+		assertThat(loader.resolve("/templates/foo.template.html")).isEqualTo("/templates/foo.template.html");
+		assertThat(loader.resolve("foo..bar")).isEqualTo("/templates/foo..bar.template.html");
+		assertThat(loader.resolve("pages/a:b")).isEqualTo("/templates/pages/a:b.template.html");
+	}
+
+	@Test
+	void it_should_accept_template_location_with_scheme_in_prefix() {
+		DefaultTemplateLoader loader = new DefaultTemplateLoader(new DefaultResourceLoader(), "classpath:/templates/", ".template.html");
+
+		assertThat(loader.resolve("foo")).isEqualTo("classpath:/templates/foo.template.html");
+		assertThatThrownBy(() -> loader.resolve("../foo")).isInstanceOf(MustacheTemplateNotFoundException.class);
+	}
+
+	@Test
+	void it_should_reject_partial_alias_outside_prefix() {
+		DefaultTemplateLoader loader = new DefaultTemplateLoader(new DefaultResourceLoader(), "/templates/", ".template.html");
+		loader.addPartialAliases(singletonMap("foo", "../../WEB-INF/web"));
+		loader.addTemporaryPartialAliases(singletonMap("bar", "../bar"));
+
+		try {
+			assertThatThrownBy(() -> loader.resolve("foo")).isInstanceOf(MustacheTemplateNotFoundException.class);
+			assertThatThrownBy(() -> loader.resolve("bar")).isInstanceOf(MustacheTemplateNotFoundException.class);
+		}
+		finally {
+			loader.removeTemporaryPartialAliases();
+		}
+	}
+
+	@Test
+	void it_should_not_read_template_outside_prefix() {
+		DefaultTemplateLoader loader = new DefaultTemplateLoader(new DefaultResourceLoader(), "/templates/", ".template.html");
+
+		assertThatThrownBy(() -> loader.getTemplate("../outside-templates"))
+				.isInstanceOf(MustacheTemplateNotFoundException.class)
+				.hasMessage("Mustache template /templates/../outside-templates.template.html does not exist");
 	}
 
 	@Test

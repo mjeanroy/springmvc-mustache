@@ -25,6 +25,7 @@
 package com.github.mjeanroy.springmvc.view.mustache;
 
 import com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoader;
+import com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheTemplateNotFoundException;
 import com.github.mjeanroy.springmvc.view.mustache.mustachejava.MustacheJavaCompiler;
 import com.github.mjeanroy.springmvc.view.mustache.mustachejava.SpringMustacheFactory;
 import com.github.mjeanroy.springmvc.view.mustache.mustachejava.SpringMustacheResolver;
@@ -47,6 +48,7 @@ import static com.github.mjeanroy.springmvc.view.mustache.tests.utils.Reflection
 import static com.github.mjeanroy.springmvc.view.mustache.tests.utils.StringTestUtils.joinLines;
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -314,6 +316,22 @@ class MustacheView_MustacheJava_Test {
 		HttpServletResponse response = givenHttpServletResponse(writer);
 		view.renderMergedTemplateModel(model, request, response);
 		return writer.toString();
+	}
+
+	@Test
+	void it_should_not_render_partial_alias_outside_prefix() {
+		Writer writer = givenWriter();
+		HttpServletRequest request = givenHttpServletRequest();
+		HttpServletResponse response = givenHttpServletResponse(writer);
+
+		templateLoader.setPrefix("/templates/");
+		templateLoader.setSuffix(".template.html");
+		mustacheView.addAlias("foo", "../outside-templates");
+		mustacheView.setUrl("/templates/composite-aliases.template.html");
+
+		assertThatThrownBy(() -> mustacheView.renderMergedTemplateModel(model, request, response)).hasRootCauseInstanceOf(
+				MustacheTemplateNotFoundException.class
+		);
 	}
 
 	private static Writer givenWriter() {

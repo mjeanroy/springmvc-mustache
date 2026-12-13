@@ -62,6 +62,9 @@ public interface MustacheTemplateLoader {
 	/// Resolve the template location from the template name. Partial aliases are applied
 	/// first, then the prefix and the suffix are added (see the class documentation).
 	///
+	/// Implementations may reject a name that would resolve to a location outside the
+	/// prefix: [com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoader] does.
+	///
 	/// @param name Template name.
 	/// @return Full template location.
 	String resolve(String name);
