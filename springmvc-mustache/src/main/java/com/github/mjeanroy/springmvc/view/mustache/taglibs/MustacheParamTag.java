@@ -53,14 +53,14 @@ public class MustacheParamTag extends BodyTagSupport {
 		// Looks like a bad usage.
 		if (!(parentTag instanceof MustacheRenderTag)) {
 			throw new JspException(
-					"The mustache:param tag must be a descendant of mustache:render tag"
+					"The mustache:parameter tag must be a direct child of a mustache:render tag"
 			);
 		}
 
 		// Name paramater is mandatory
 		if (name == null || name.isEmpty()) {
 			throw new JspException(
-					"The name parameter of mustache:param tag is mandatory and must not be empty"
+					"The name parameter of mustache:parameter tag is mandatory and must not be empty"
 			);
 		}
 

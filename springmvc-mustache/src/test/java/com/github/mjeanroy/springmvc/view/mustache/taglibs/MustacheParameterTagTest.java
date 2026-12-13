@@ -100,7 +100,7 @@ class MustacheParameterTagTest {
 
 		assertThatThrownBy(tag::doEndTag)
 				.isInstanceOf(JspException.class)
-				.hasMessage("The mustache:param tag must be a descendant of mustache:render tag");
+				.hasMessage("The mustache:parameter tag must be a direct child of a mustache:render tag");
 	}
 
 	@Test
@@ -110,7 +110,7 @@ class MustacheParameterTagTest {
 
 		assertThatThrownBy(tag::doEndTag)
 				.isInstanceOf(JspException.class)
-				.hasMessage("The name parameter of mustache:param tag is mandatory and must not be empty");
+				.hasMessage("The name parameter of mustache:parameter tag is mandatory and must not be empty");
 	}
 
 	@Test
@@ -120,6 +120,6 @@ class MustacheParameterTagTest {
 
 		assertThatThrownBy(tag::doEndTag)
 				.isInstanceOf(JspException.class)
-				.hasMessage("The name parameter of mustache:param tag is mandatory and must not be empty");
+				.hasMessage("The name parameter of mustache:parameter tag is mandatory and must not be empty");
 	}
 }
