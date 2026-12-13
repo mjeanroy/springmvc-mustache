@@ -39,6 +39,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -182,6 +183,12 @@ public final class DefaultTemplateLoader implements MustacheTemplateLoader {
 	@Override
 	public void removeTemporaryPartialAliases() {
 		temporaryPartialAliases.remove();
+	}
+
+	@Override
+	public Map<String, String> getTemporaryPartialAliases() {
+		final Map<String, String> aliases = temporaryPartialAliases.get();
+		return aliases.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(new HashMap<>(aliases));
 	}
 
 	private String formatName(String name) {

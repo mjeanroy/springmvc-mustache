@@ -26,12 +26,15 @@ package com.github.mjeanroy.springmvc.view.mustache.mustachejava;
 
 import com.github.mjeanroy.springmvc.view.mustache.MustacheTemplateLoader;
 import com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoader;
+import com.github.mustachejava.Mustache;
 import com.github.mustachejava.MustacheResolver;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.ResourceLoader;
 
 import java.io.Reader;
+import java.io.StringWriter;
+import java.util.Collections;
 
 import static com.github.mjeanroy.springmvc.view.mustache.tests.utils.IOTestUtils.read;
 import static com.github.mjeanroy.springmvc.view.mustache.tests.utils.TestUtils.hexIdentity;
@@ -73,6 +76,59 @@ class SpringMustacheFactoryTest {
 
 		assertThat(result).isNotNull();
 		assertThat(read(result)).isEqualTo("<div>Hello {{name}}</div>");
+	}
+
+	@Test
+	void it_should_compile_template_with_each_set_of_temporary_partial_aliases() {
+		ResourceLoader resourceLoader = new DefaultResourceLoader();
+		String prefix = "/templates/";
+		String suffix = ".template.html";
+
+		MustacheTemplateLoader templateLoader = new DefaultTemplateLoader(resourceLoader, prefix, suffix);
+		MustacheResolver mustacheResolver = new SpringMustacheResolver(templateLoader);
+		SpringMustacheFactory springMustacheFactory = new SpringMustacheFactory(mustacheResolver, templateLoader);
+
+		String name = "/templates/composite-aliases.template.html";
+
+		Mustache withFoo1 = compile(springMustacheFactory, templateLoader, name, "foo");
+		Mustache withZero = compile(springMustacheFactory, templateLoader, name, "zero");
+		Mustache withFoo2 = compile(springMustacheFactory, templateLoader, name, "foo");
+
+		assertThat(withFoo1).isNotSameAs(withZero);
+		assertThat(withFoo2).isSameAs(withFoo1);
+		assertThat(execute(withFoo1)).contains("Hello world").doesNotContain("Zero");
+		assertThat(execute(withZero)).contains("Zero should be falsy.").doesNotContain("Hello");
+	}
+
+	@Test
+	void it_should_cache_template_by_name_without_temporary_partial_aliases() {
+		ResourceLoader resourceLoader = new DefaultResourceLoader();
+		MustacheTemplateLoader templateLoader = new DefaultTemplateLoader(resourceLoader, "/templates/", ".template.html");
+		MustacheResolver mustacheResolver = new SpringMustacheResolver(templateLoader);
+		SpringMustacheFactory springMustacheFactory = new SpringMustacheFactory(mustacheResolver, templateLoader);
+
+		String name = "/templates/foo.template.html";
+
+		Mustache m1 = springMustacheFactory.compile(name);
+		Mustache m2 = springMustacheFactory.compile(name);
+
+		assertThat(m1).isSameAs(m2);
+	}
+
+	private static Mustache compile(SpringMustacheFactory factory, MustacheTemplateLoader templateLoader, String name, String fooAlias) {
+		templateLoader.addTemporaryPartialAliases(Collections.singletonMap("foo", fooAlias));
+		try {
+			return factory.compile(name);
+		}
+		finally {
+			templateLoader.removeTemporaryPartialAliases();
+		}
+	}
+
+	private static String execute(Mustache mustache) {
+		StringWriter writer = new StringWriter();
+		mustache.execute(writer, Collections.singletonMap("name", "world"));
+		return writer.toString();
 	}
 
 	@Test

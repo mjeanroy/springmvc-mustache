@@ -146,6 +146,27 @@ class DefaultTemplateLoaderTest {
 	}
 
 	@Test
+	void it_should_get_temporary_partial_aliases() {
+		Map<String, String> aliases = new HashMap<>();
+		aliases.put("foo", "bar");
+
+		DefaultTemplateLoader loader = defaultTemplateLoader();
+		assertThat(loader.getTemporaryPartialAliases()).isEmpty();
+
+		loader.addTemporaryPartialAliases(aliases);
+		Map<String, String> result = loader.getTemporaryPartialAliases();
+		assertThat(result).containsOnly(entry("foo", "bar"));
+
+		// The result is a snapshot: later changes are not visible.
+		loader.addTemporaryPartialAliases(singletonMap("bar", "foo"));
+		assertThat(result).containsOnly(entry("foo", "bar"));
+		assertThatThrownBy(() -> result.put("baz", "baz")).isInstanceOf(UnsupportedOperationException.class);
+
+		loader.removeTemporaryPartialAliases();
+		assertThat(loader.getTemporaryPartialAliases()).isEmpty();
+	}
+
+	@Test
 	void it_should_throw_exception_when_resource_does_not_exist() {
 		String name = "/templates/does_not_exist.template.html";
 		DefaultTemplateLoader loader = defaultTemplateLoader();

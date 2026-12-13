@@ -272,6 +272,50 @@ class MustacheView_MustacheJava_Test {
 		assertThat(result).isNotNull().isNotEmpty().isEqualTo(expected);
 	}
 
+	@Test
+	void it_should_resolve_partial_aliases_on_each_rendering() throws Exception {
+		templateLoader.setPrefix("/templates/");
+		templateLoader.setSuffix(".template.html");
+
+		// Two views that share the compiler and the template, but not the partial aliases:
+		// this is how a layout renders each view.
+		MustacheView fooView = mustacheView;
+		fooView.setUrl("/templates/composite-aliases.template.html");
+		fooView.addAlias("foo", "foo");
+
+		MustacheView zeroView = new MustacheView();
+		zeroView.setCompiler(mustacheView.getCompiler());
+		zeroView.setUrl("/templates/composite-aliases.template.html");
+		zeroView.addAlias("foo", "zero");
+
+		String fooExpected = joinLines(asList(
+				"<div>",
+				"	<div>Hello foo</div>",
+				"</div>"
+		));
+
+		String zeroExpected = joinLines(asList(
+				"<div>",
+				"	<div>",
+				"	",
+				"	Zero should be falsy.",
+				"</div>",
+				"</div>"
+		));
+
+		assertThat(render(fooView)).isEqualTo(fooExpected);
+		assertThat(render(zeroView)).isEqualTo(zeroExpected);
+		assertThat(render(fooView)).isEqualTo(fooExpected);
+	}
+
+	private String render(MustacheView view) throws Exception {
+		Writer writer = givenWriter();
+		HttpServletRequest request = givenHttpServletRequest();
+		HttpServletResponse response = givenHttpServletResponse(writer);
+		view.renderMergedTemplateModel(model, request, response);
+		return writer.toString();
+	}
+
 	private static Writer givenWriter() {
 		return new StringWriter();
 	}

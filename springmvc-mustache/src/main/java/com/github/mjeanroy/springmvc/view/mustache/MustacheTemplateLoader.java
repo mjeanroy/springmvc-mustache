@@ -26,6 +26,7 @@ package com.github.mjeanroy.springmvc.view.mustache;
 
 import java.io.Reader;
 import java.nio.charset.Charset;
+import java.util.Collections;
 import java.util.Map;
 
 /// Loads Mustache templates and partials by name.
@@ -121,4 +122,20 @@ public interface MustacheTemplateLoader {
 	///
 	/// Implementations should be thread safe.
 	void removeTemporaryPartialAliases();
+
+	/// Get the temporary partial aliases of the current rendering, added
+	/// with [#addTemporaryPartialAliases(java.util.Map)].
+	///
+	/// Template engines that cache compiled templates, such as Mustache.java, use these
+	/// aliases in their cache key: a template compiled with some aliases must not be
+	/// reused for a rendering with other aliases, because its partials would point to
+	/// the wrong templates.
+	///
+	/// The default implementation returns an empty map: engines then cache templates by
+	/// name only. Implementations that support temporary aliases should override it.
+	///
+	/// @return The temporary partial aliases, never `null`.
+	default Map<String, String> getTemporaryPartialAliases() {
+		return Collections.emptyMap();
+	}
 }
