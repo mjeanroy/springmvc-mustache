@@ -98,6 +98,7 @@
 		<animal-sniffer-maven-plugin.version>1.29.2</animal-sniffer-maven-plugin.version>
 
 		<jmustache.version>1.15</jmustache.version>
+		<spring.version>5.3.39</spring.version>
 		<junit.version>5.14.5</junit.version>
 		<assertj.version>3.27.7</assertj.version>
 		<mockito.version>4.11.0</mockito.version>
@@ -110,6 +111,24 @@
 			<groupId>com.github.mjeanroy</groupId>
 			<artifactId>springmvc-mustache</artifactId>
 			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context</artifactId>
+			<version>${spring.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-web</artifactId>
+			<version>${spring.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-webmvc</artifactId>
+			<version>${spring.version}</version>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.samskivert</groupId>
