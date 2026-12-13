@@ -32,7 +32,9 @@ import com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.Hand
 import com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars.HandlebarsFactoryBean;
 import com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCompilerFactoryBean;
 import com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheConfiguration;
+import com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache.JMustacheCustomizer;
 import com.github.mjeanroy.springmvc.view.mustache.configuration.mustachejava.MustacheJavaConfiguration;
+import com.github.mjeanroy.springmvc.view.mustache.configuration.mustachejava.MustacheJavaCustomizer;
 import com.github.mjeanroy.springmvc.view.mustache.configuration.spi.MustacheCompilerProvider;
 import com.github.mjeanroy.springmvc.view.mustache.configuration.spi.SpiConfiguration;
 import com.github.mjeanroy.springmvc.view.mustache.logging.Logger;
@@ -106,6 +108,7 @@ public enum MustacheProvider {
 			catch (NoSuchBeanDefinitionException ex) {
 				log.warn(ex.getMessage());
 				JMustacheConfiguration jMustacheConfiguration = new JMustacheConfiguration(environment);
+				jMustacheConfiguration.setCustomizers(applicationContext.getBeansOfType(JMustacheCustomizer.class).values());
 				JMustacheCompilerFactoryBean jMustacheCompilerFactoryBean = jMustacheConfiguration.jMustacheCompiler();
 				jMustacheCompilerFactoryBean.afterPropertiesSet();
 				return jMustacheCompilerFactoryBean.getObject();
@@ -187,6 +190,7 @@ public enum MustacheProvider {
 			}
 			catch (NoSuchBeanDefinitionException ex) {
 				MustacheJavaConfiguration mustacheJavaConfiguration = new MustacheJavaConfiguration(environment);
+				mustacheJavaConfiguration.setCustomizers(applicationContext.getBeansOfType(MustacheJavaCustomizer.class).values());
 				MustacheResolver mustacheResolver = mustacheJavaConfiguration.mustacheResolver(templateLoader);
 				return mustacheJavaConfiguration.mustacheFactory(mustacheResolver, templateLoader);
 			}
