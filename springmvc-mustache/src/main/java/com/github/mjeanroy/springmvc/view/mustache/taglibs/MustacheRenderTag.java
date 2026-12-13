@@ -26,6 +26,8 @@ package com.github.mjeanroy.springmvc.view.mustache.taglibs;
 
 import com.github.mjeanroy.springmvc.view.mustache.MustacheCompiler;
 import com.github.mjeanroy.springmvc.view.mustache.MustacheTemplate;
+import org.springframework.beans.factory.NoSuchBeanDefinitionException;
+import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 
@@ -122,16 +124,21 @@ public class MustacheRenderTag extends TagSupport {
 		}
 
 		WebApplicationContext appContext = WebApplicationContextUtils.getWebApplicationContext(pageContext.getServletContext());
-		MustacheCompiler mustacheCompiler = appContext.getBean(MustacheCompiler.class);
-
-		// Fail fast
-		if (mustacheCompiler == null) {
+		if (appContext == null) {
 			throw new JspException(
-					"Cannot locate mustache compiler, please specify it as a parameter or register an instance of MustacheCompiler to the spring context"
+					"Cannot locate mustache compiler: no Spring web application context found, please specify the compiler as a parameter"
 			);
 		}
 
-		return mustacheCompiler;
+		try {
+			return appContext.getBean(MustacheCompiler.class);
+		}
+		catch (NoUniqueBeanDefinitionException ex) {
+			throw new JspException("Found more than one MustacheCompiler in the spring context, please specify the compiler to use as a parameter", ex);
+		}
+		catch (NoSuchBeanDefinitionException ex) {
+			throw new JspException("Cannot locate mustache compiler, please specify it as a parameter or register an instance of MustacheCompiler to the spring context", ex);
+		}
 	}
 
 	private void reset() {

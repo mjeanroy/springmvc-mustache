@@ -31,6 +31,8 @@ import com.github.mjeanroy.springmvc.view.mustache.jmustache.JMustacheCompiler;
 import com.samskivert.mustache.Mustache;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.NoSuchBeanDefinitionException;
+import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -160,10 +162,39 @@ class MustacheRenderTagTest {
 
 	@Test
 	void it_should_fail_to_render_tag_without_any_compiler() {
+		NoSuchBeanDefinitionException cause = new NoSuchBeanDefinitionException(MustacheCompiler.class);
+		when(applicationContext.getBean(MustacheCompiler.class)).thenThrow(cause);
+
 		tag.doStartTag();
 
 		assertThatThrownBy(tag::doEndTag)
 				.isInstanceOf(JspException.class)
-				.hasMessage("Cannot locate mustache compiler, please specify it as a parameter or register an instance of MustacheCompiler to the spring context");
+				.hasMessage("Cannot locate mustache compiler, please specify it as a parameter or register an instance of MustacheCompiler to the spring context")
+				.hasCause(cause);
+	}
+
+	@Test
+	void it_should_fail_to_render_tag_with_more_than_one_compiler() {
+		NoUniqueBeanDefinitionException cause = new NoUniqueBeanDefinitionException(MustacheCompiler.class, 2, "two compilers");
+		when(applicationContext.getBean(MustacheCompiler.class)).thenThrow(cause);
+
+		tag.doStartTag();
+
+		assertThatThrownBy(tag::doEndTag)
+				.isInstanceOf(JspException.class)
+				.hasMessage("Found more than one MustacheCompiler in the spring context, please specify the compiler to use as a parameter")
+				.hasCause(cause);
+	}
+
+	@Test
+	void it_should_fail_to_render_tag_without_web_application_context() {
+		MustacheRenderTag tagWithoutContext = new MustacheRenderTag();
+		tagWithoutContext.setPageContext(new MockPageContext(new MockServletContext()));
+		tagWithoutContext.doStartTag();
+		tagWithoutContext.setTemplate("/templates/foo.template.html");
+
+		assertThatThrownBy(tagWithoutContext::doEndTag)
+				.isInstanceOf(JspException.class)
+				.hasMessage("Cannot locate mustache compiler: no Spring web application context found, please specify the compiler as a parameter");
 	}
 }
