@@ -34,6 +34,7 @@ import java.util.List;
 
 import static com.github.mjeanroy.springmvc.view.mustache.tests.utils.ReflectionTestUtils.readField;
 import static java.util.Arrays.asList;
+import static java.util.Collections.singletonMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
@@ -160,6 +161,47 @@ class JMustacheCompilerFactoryBeanTest {
 		factoryBean.afterPropertiesSet();
 		Mustache.Compiler compiler = factoryBean.getObject();
 		assertThat(compiler.nullValue).isEqualTo("default");
+	}
+
+	@Test
+	void it_should_use_empty_default_value_by_default() throws Exception {
+		factoryBean.afterPropertiesSet();
+		Mustache.Compiler compiler = factoryBean.getObject();
+		assertThat(compiler.nullValue).isEqualTo("");
+		assertThat(compiler.missingIsNull).isTrue();
+	}
+
+	@Test
+	void it_should_use_null_value_when_only_null_value_is_set() throws Exception {
+		factoryBean.setNullValue("N/A");
+		factoryBean.afterPropertiesSet();
+		Mustache.Compiler compiler = factoryBean.getObject();
+
+		assertThat(compiler.nullValue).isEqualTo("N/A");
+		assertThat(compiler.missingIsNull).isFalse();
+		assertThat(compiler.compile("{{foo}}").execute(singletonMap("foo", null))).isEqualTo("N/A");
+	}
+
+	@Test
+	void it_should_prefer_default_value_when_both_values_are_set() throws Exception {
+		factoryBean.setNullValue("N/A");
+		factoryBean.setDefaultValue("default");
+		factoryBean.afterPropertiesSet();
+		Mustache.Compiler compiler = factoryBean.getObject();
+
+		assertThat(compiler.nullValue).isEqualTo("default");
+		assertThat(compiler.missingIsNull).isTrue();
+	}
+
+	@Test
+	void it_should_use_null_value_when_default_value_is_set_to_null() throws Exception {
+		factoryBean.setDefaultValue(null);
+		factoryBean.setNullValue("N/A");
+		factoryBean.afterPropertiesSet();
+		Mustache.Compiler compiler = factoryBean.getObject();
+
+		assertThat(compiler.nullValue).isEqualTo("N/A");
+		assertThat(compiler.missingIsNull).isFalse();
 	}
 
 	@Test

@@ -176,6 +176,18 @@ class JMustacheConfigurationTest {
 	}
 
 	@Test
+	void it_should_create_target_object_with_only_null_value_property() throws Exception {
+		environment.setProperty("mustache.jmustache.nullValue", "N/A");
+
+		JMustacheCompilerFactoryBean factoryBean = jMustacheConfiguration.jMustacheCompiler();
+		factoryBean.afterPropertiesSet();
+		Mustache.Compiler compiler = factoryBean.getObject();
+
+		assertThat(compiler.nullValue).isEqualTo("N/A");
+		assertThat(compiler.missingIsNull).isFalse();
+	}
+
+	@Test
 	void it_should_customize_jmustache_compiler() throws Exception {
 		JMustacheCustomizer c1 = newJMustacheCustomizer();
 		JMustacheCustomizer c2 = newJMustacheCustomizer();

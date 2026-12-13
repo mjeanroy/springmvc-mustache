@@ -39,18 +39,21 @@ import static java.util.Collections.emptyList;
 /// empty strings, and `emptyStringIsFalse` and `zeroIsFalse` are `true`. Settings that are
 /// set to `null` are not applied. Customizers are applied last.
 ///
-/// `defaultValue` is applied after `nullValue` and replaces it. Setting `nullValue` alone
-/// has no effect: also set `defaultValue` to `null`.
+/// In JMustache, `nullValue` and `defaultValue` exclude each other: both set the value
+/// used for `null` variables, and only `defaultValue` also uses it for missing variables
+/// (with `nullValue`, a missing variable throws an exception). If only `nullValue` is
+/// set, it is used. Otherwise, `defaultValue` is used if it is not `null`.
 ///
 /// The created compiler is immutable, so it is thread safe.
 public class JMustacheCompilerFactoryBean extends AbstractFactoryBean<Mustache.Compiler> {
 
 	private static final Logger log = LoggerFactory.getLogger(JMustacheCompilerFactoryBean.class);
 
-	/// The value to use when a variable resolves to `null`. If this value is `null`, an
-	/// exception is thrown instead. Default is the empty string.
+	/// The value to use when a variable resolves to `null`. A missing variable throws an
+	/// exception. Default is the empty string.
 	///
-	/// [#defaultValue] is applied after this value and replaces it when it is not `null`.
+	/// This value is used only if it was set explicitly and [#defaultValue] was not, or if
+	/// [#defaultValue] is `null`.
 	///
 	/// @see com.samskivert.mustache.Mustache.Compiler#nullValue
 	private String nullValue;
@@ -58,8 +61,17 @@ public class JMustacheCompilerFactoryBean extends AbstractFactoryBean<Mustache.C
 	/// Use the given value for any variable that is missing, or otherwise resolves to `null`.
 	/// Default is the empty string.
 	///
+	/// This value takes precedence over [#nullValue], unless only [#nullValue] was set
+	/// explicitly.
+	///
 	/// @see com.samskivert.mustache.Mustache.Compiler#defaultValue
 	private String defaultValue;
+
+	/// Whether [#nullValue] was set explicitly, with [#setNullValue(String)].
+	private boolean nullValueSet;
+
+	/// Whether [#defaultValue] was set explicitly, with [#setDefaultValue(String)].
+	private boolean defaultValueSet;
 
 	/// If this value is `true`, empty string will be treated as a `false` value, as in JavaScript
 	/// mustache implementation. Default is `true`.
@@ -125,12 +137,15 @@ public class JMustacheCompilerFactoryBean extends AbstractFactoryBean<Mustache.C
 
 		Mustache.Compiler compiler = Mustache.compiler();
 
-		if (nullValue != null) {
-			compiler = compiler.nullValue(nullValue);
-		}
-
-		if (defaultValue != null) {
+		// In JMustache, nullValue and defaultValue set the same value (only defaultValue also
+		// applies it to missing variables), so only one of them can be applied.
+		// The default value of this factory must not hide a null value set explicitly.
+		boolean preferNullValue = nullValueSet && !defaultValueSet;
+		if (!preferNullValue && defaultValue != null) {
 			compiler = compiler.defaultValue(defaultValue);
+		}
+		else if (nullValue != null) {
+			compiler = compiler.nullValue(nullValue);
 		}
 
 		if (emptyStringIsFalse != null) {
@@ -169,6 +184,7 @@ public class JMustacheCompilerFactoryBean extends AbstractFactoryBean<Mustache.C
 	/// @param nullValue [#nullValue]
 	public void setNullValue(String nullValue) {
 		this.nullValue = nullValue;
+		this.nullValueSet = true;
 	}
 
 	/// Set [#defaultValue]
@@ -176,6 +192,7 @@ public class JMustacheCompilerFactoryBean extends AbstractFactoryBean<Mustache.C
 	/// @param defaultValue [#defaultValue]
 	public void setDefaultValue(String defaultValue) {
 		this.defaultValue = defaultValue;
+		this.defaultValueSet = true;
 	}
 
 	/// Set [#emptyStringIsFalse]
