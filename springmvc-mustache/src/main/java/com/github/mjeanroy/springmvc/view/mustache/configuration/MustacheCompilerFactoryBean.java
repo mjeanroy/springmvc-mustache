@@ -30,10 +30,12 @@ import org.springframework.beans.factory.config.AbstractFactoryBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 
-/// Create mustache compiler.
+/// Factory bean that creates the [MustacheCompiler] of the first engine available on the
+/// classpath (see [MustacheProvider#AUTO]).
 ///
-/// Use classpath detection to instantiate appropriate implementation.
-/// Beans are retrieved using application context.
+/// Dependencies are retrieved from the application context: the template loader, the
+/// environment and, if it is defined, the engine's own bean (see
+/// [MustacheProvider#instantiate(ApplicationContext)]).
 public class MustacheCompilerFactoryBean extends AbstractFactoryBean<MustacheCompiler> implements ApplicationContextAware {
 
 	/// Current application context.

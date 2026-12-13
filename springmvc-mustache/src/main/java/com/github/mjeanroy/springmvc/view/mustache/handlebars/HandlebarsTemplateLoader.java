@@ -41,8 +41,7 @@ import java.util.Objects;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.io.Ios.read;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
-/// Implement template loader for use with java handlebar
-/// implementation.
+/// Handlebars.java template loader that delegates to a [MustacheTemplateLoader].
 final class HandlebarsTemplateLoader implements TemplateLoader {
 
 	private static final Logger log = LoggerFactory.getLogger(HandlebarsTemplateLoader.class);

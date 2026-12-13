@@ -35,7 +35,25 @@ import java.util.Map;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.hasText;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
-/// Mustache View Resolver.
+/// Spring MVC view resolver that creates [MustacheView] instances.
+///
+/// The prefix and the suffix are also set on the [MustacheCompiler], so that views and
+/// partials are resolved in the same way.
+///
+/// Views can be rendered inside a layout. A layout is a template that includes the view
+/// with a partial named after the layout key (`content` by default):
+///
+/// ```
+/// <div>
+///   Header
+///   {{> content}}
+///   Footer
+/// </div>
+/// ```
+///
+/// The layout of a view comes from the layout mappings (see [#addLayoutMapping(String, String)]).
+/// If the view has no mapping, the default layout is used (see [#setDefaultLayout(String)]).
+/// If neither is set, the view is rendered without a layout.
 public class MustacheViewResolver extends AbstractTemplateViewResolver {
 
 	private static final Logger log = LoggerFactory.getLogger(MustacheViewResolver.class);
@@ -44,7 +62,7 @@ public class MustacheViewResolver extends AbstractTemplateViewResolver {
 	private final MustacheCompiler compiler;
 
 	/// Main layout that can be used to define view layouts.
-	/// This layout will be used by default for each views if it has been set.
+	/// This layout will be used by default for each view if it has been set.
 	// Volatile because it can be accessed from more than one thread
 	private volatile String defaultLayout;
 
@@ -67,7 +85,7 @@ public class MustacheViewResolver extends AbstractTemplateViewResolver {
 	/// If mapping is not found and a default layout is defined, default layout will be used.
 	private final Map<String, String> layoutMappings;
 
-	/// Build new mustache resolver using compiler
+	/// Build new mustache resolver using the given compiler.
 	///
 	/// @param compiler Mustache compiler.
 	public MustacheViewResolver(MustacheCompiler compiler) {
@@ -99,25 +117,30 @@ public class MustacheViewResolver extends AbstractTemplateViewResolver {
 		compiler.setSuffix(suffix);
 	}
 
-	/// Update default layout view.
+	/// Set the default layout: the template used as layout for views that have no layout
+	/// mapping.
 	///
-	/// @param defaultLayout Default layout.
+	/// @param defaultLayout Default layout name.
+	/// @throws IllegalArgumentException If the layout name is blank.
 	public void setDefaultLayout(String defaultLayout) {
 		log.trace("Set view resolver default layout: '{}'", defaultLayout);
 		this.defaultLayout = hasText(defaultLayout, "Default layout must not be empty");
 	}
 
-	/// Update view layout key.
+	/// Set the layout key: the name of the partial that is replaced by the view in a
+	/// layout. Default is [MustacheSettings#DEFAULT_LAYOUT_KEY].
 	///
 	/// @param layoutKey New view layout key.
+	/// @throws IllegalArgumentException If the layout key is blank.
 	public void setLayoutKey(String layoutKey) {
 		log.trace("Set view resolver layout key: '{}'", layoutKey);
 		this.layoutKey = hasText(layoutKey, "Layout key must not be empty");
 	}
 
-	/// Replace current layout mappings by new mappings.
+	/// Replace the current layout mappings with new mappings.
+	/// A mapping takes precedence over the default layout.
 	///
-	/// @param layoutMappings New mappings.
+	/// @param layoutMappings New mappings: view name to layout name.
 	public void setLayoutMappings(Map<String, String> layoutMappings) {
 		notNull(layoutMappings, "Layout mappings must not be null");
 
@@ -129,7 +152,8 @@ public class MustacheViewResolver extends AbstractTemplateViewResolver {
 		}
 	}
 
-	/// Replace current layout mappings by new mappings.
+	/// Add a layout mapping: the given view is rendered inside the given layout.
+	/// A mapping takes precedence over the default layout.
 	///
 	/// @param viewName View name to map.
 	/// @param layoutName Layout name to use for given view.

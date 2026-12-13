@@ -38,13 +38,16 @@ import java.util.List;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notEmpty;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
-/// Implementation of spring [org.springframework.core.io.ResourceLoader]
-/// that will use internally a set of resource loaders.
+/// Implementation of Spring [org.springframework.core.io.ResourceLoader] that delegates
+/// to a list of resource loaders.
 ///
-/// When a resource is requested, each resources loaders will be queried until one find
-/// an existing resources.
+/// When a resource is requested, the resource loaders are queried in order, and the first
+/// resource that exists is returned. If no resource exists, the resource returned by the
+/// last resource loader is returned.
 ///
-/// If no one find an existing resource, the last computed resource is returned.
+/// [#getClassLoader()] returns the default class loader (see
+/// [org.springframework.util.ClassUtils#getDefaultClassLoader()]), not the class loader
+/// of a delegate.
 public class CompositeResourceLoader implements ResourceLoader {
 
 	/// Class logger.
@@ -55,7 +58,7 @@ public class CompositeResourceLoader implements ResourceLoader {
 
 	/// Create new composite resource loader.
 	///
-	/// @param resourceLoaders Collection of resource loaders.
+	/// @param resourceLoaders Resource loaders, in the order they are queried (must not be empty).
 	public CompositeResourceLoader(Collection<ResourceLoader> resourceLoaders) {
 		notNull(resourceLoaders, "Resource loaders must not be null");
 		notEmpty(resourceLoaders, "Resource loaders must not be empty");

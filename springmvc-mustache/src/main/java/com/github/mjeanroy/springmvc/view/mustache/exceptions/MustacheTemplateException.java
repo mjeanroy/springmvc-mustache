@@ -24,10 +24,10 @@
 
 package com.github.mjeanroy.springmvc.view.mustache.exceptions;
 
-/// Exception thrown when template mustache throws an IO Exception.
+/// Exception thrown when the content of a mustache template cannot be read.
 public final class MustacheTemplateException extends RuntimeException {
 
-	/// Build new exception using origin exception.
+	/// Build new exception using original exception.
 	///
 	/// @param ex Original exception.
 	public MustacheTemplateException(Exception ex) {

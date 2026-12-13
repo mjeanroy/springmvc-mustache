@@ -26,7 +26,7 @@ package com.github.mjeanroy.springmvc.view.mustache.logging;
 
 import org.apache.logging.log4j.LogManager;
 
-/// Implementation of [Logger] backed by LOG4J2.
+/// Implementation of [Logger] backed by Log4j 2.
 class Log4j2Logger implements Logger {
 
 	/// Internal logger.

@@ -29,10 +29,11 @@ import org.springframework.core.type.AnnotationMetadata;
 
 import static com.github.mjeanroy.springmvc.view.mustache.commons.reflection.Classes.getAnnotationValue;
 
-/// Select mustache configuration to use.
+/// Import selector that imports the engine configuration of the provider set with
+/// [EnableMustache#provider()], or [MustacheProvider#AUTO] if no provider is set.
 public class MustacheEngineConfiguration implements ImportSelector {
 
-	/// Create auto-configuration.
+	/// Create the import selector.
 	public MustacheEngineConfiguration() {
 	}
 

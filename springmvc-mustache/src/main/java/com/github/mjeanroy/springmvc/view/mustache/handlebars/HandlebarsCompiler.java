@@ -35,7 +35,10 @@ import java.util.Objects;
 
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
-/// Mustache compiler using Java Handlebar as real implementation.
+/// Mustache compiler that uses Handlebars.java.
+///
+/// Templates and partials are loaded with the [MustacheTemplateLoader]: the template
+/// loader of the given [Handlebars] instance is replaced.
 public final class HandlebarsCompiler extends AbstractMustacheCompiler {
 
 	/// Handlebar compiler.
@@ -44,7 +47,7 @@ public final class HandlebarsCompiler extends AbstractMustacheCompiler {
 
 	/// Build new mustache compiler using Handlebars API.
 	///
-	/// This compiler need a [Handlebars] to produce compiled template
+	/// This compiler needs a [Handlebars] to produce compiled template
 	/// and a [MustacheTemplateLoader] to load partials defined in templates.
 	///
 	/// @param handlebars     Handlebars Compiler (must not be null).

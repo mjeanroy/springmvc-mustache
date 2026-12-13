@@ -35,7 +35,7 @@ import java.util.Objects;
 
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
-/// Implementation of [MustacheTemplate] using Java Handlebar
+/// Implementation of [MustacheTemplate] using Handlebars.java
 /// as real template implementation.
 final class HandlebarsTemplate extends AbstractMustacheTemplate {
 

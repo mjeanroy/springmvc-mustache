@@ -24,7 +24,10 @@
 
 package com.github.mjeanroy.springmvc.view.mustache.logging;
 
-/// Logging abstraction.
+/// Logging abstraction used by the library (see [LoggerFactory]).
+///
+/// Messages can contain `{}` placeholders, which are replaced by the given arguments, as
+/// in SLF4J.
 public interface Logger {
 
 	/// Log message with level `TRACE`.

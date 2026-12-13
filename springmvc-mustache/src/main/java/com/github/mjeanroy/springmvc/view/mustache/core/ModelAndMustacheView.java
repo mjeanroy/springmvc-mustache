@@ -35,9 +35,13 @@ import java.util.Map;
 
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
-/// Extension of [org.springframework.web.servlet.ModelAndView] class
-/// that provide shortcuts to get and add partial mappings that will be used
-/// to render view.
+/// Extension of [org.springframework.web.servlet.ModelAndView] with shortcuts to read and
+/// add the partial aliases used to render the view.
+///
+/// If the view is a [MustacheView] instance, partial aliases are added to the view itself.
+/// Otherwise, for example when only a view name is set, they are stored in the model under
+/// the [MustacheSettings#PARTIALS_KEY] key, and [MustacheView] reads them there when it
+/// renders the template.
 public class ModelAndMustacheView extends ModelAndView {
 
 	/// Default constructor for bean-style usage: populating bean
@@ -71,19 +75,17 @@ public class ModelAndMustacheView extends ModelAndView {
 	///
 	/// @param viewName name of the View to render, to be resolved by the DispatcherServlet's ViewResolver
 	/// @param model Map of model names (Strings) to model objects (Objects).
-	///              Model entries may not be `null`, but the model Map may be `null` if there is no model data.
+	///              Model entries must not be `null`, but the model Map may be `null` if there is no model data.
 	public ModelAndMustacheView(String viewName, Map<String, ?> model) {
 		super(viewName, model);
 	}
 
 	/// Creates new ModelAndView given a View object and a model.
-	/// Note: the supplied model data is copied into the internal
-	/// storage of this class. You should not consider to modify the supplied
-	/// Map after supplying it to this class
+	/// The supplied model data is copied into the internal storage of this class.
 	///
 	/// @param view View object to render
 	/// @param model Map of model names (Strings) to model objects (Objects).
-	///              Model entries may not be `null`, but the model Map may be `null` if there is no model data.
+	///              Model entries must not be `null`, but the model Map may be `null` if there is no model data.
 	public ModelAndMustacheView(MustacheView view, Map<String, ?> model) {
 		super(view, model);
 	}
@@ -106,9 +108,14 @@ public class ModelAndMustacheView extends ModelAndView {
 		super(view, modelName, modelObject);
 	}
 
-	/// Get current partials stored in view.
+	/// Get the partial aliases of this view.
 	///
-	/// @return Current partials.
+	/// If the view is a [MustacheView], the aliases of the view are returned as an
+	/// unmodifiable map. Otherwise, the map stored in the model is returned, or a new empty
+	/// map if the model has no aliases.
+	///
+	/// @return Current partials: partial name to template name.
+	/// @throws MustachePartialsMappingException If the model entry [MustacheSettings#PARTIALS_KEY] is not a map.
 	@SuppressWarnings("unchecked")
 	public Map<String, String> getPartials() {
 		final View view = this.getView();
@@ -136,10 +143,10 @@ public class ModelAndMustacheView extends ModelAndView {
 		}
 	}
 
-	/// Add new partials mapping to the view.
+	/// Add a partial alias. See the class documentation for where it is stored.
 	///
-	/// @param key Partial name.
-	/// @param name Partial path.
+	/// @param key Partial name used in templates.
+	/// @param name Name of the template to use for this partial.
 	public void addPartial(final String key, final String name) {
 		notNull(key, "Partial key must be defined");
 		notNull(name, "Partials path must be defined");
@@ -158,9 +165,9 @@ public class ModelAndMustacheView extends ModelAndView {
 		}
 	}
 
-	/// Add new partials mapping to the view.
+	/// Add partial aliases. See the class documentation for where they are stored.
 	///
-	/// @param partials Partials.
+	/// @param partials Partial aliases: partial name to template name.
 	public void addPartials(final Map<String, String> partials) {
 		notNull(partials, "Partials mappings must not be null");
 

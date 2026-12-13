@@ -24,15 +24,16 @@
 
 package com.github.mjeanroy.springmvc.view.mustache.logging;
 
-/// A provider that can build valid [Logger] implementation and will be discovered
-/// using Service Provider Interface.
+/// A provider of [Logger] instances, discovered with the Java Service Provider Interface.
+/// It takes precedence over the logging libraries found on the classpath (see
+/// [LoggerFactory]).
 ///
 /// @see java.util.ServiceLoader
 public interface LoggerProvider {
 
 	/// Create the logger.
 	///
-	/// @param klass The logger name.
+	/// @param klass The class the logger is named after.
 	/// @return The logger instance.
 	Logger getLogger(Class<?> klass);
 }

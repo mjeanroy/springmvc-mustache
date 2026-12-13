@@ -51,6 +51,9 @@ import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreCondit
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
 /// Factory bean for [com.github.mjeanroy.springmvc.view.mustache.MustacheTemplateLoader] instance.
+///
+/// The created [com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoader]
+/// reads templates with a composite resource loader (see [#computeResourceLoader()]).
 public class MustacheTemplateLoaderFactoryBean extends AbstractFactoryBean<MustacheTemplateLoader> implements ApplicationContextAware, ResourceLoaderAware {
 
 	private static final Logger log = LoggerFactory.getLogger(MustacheTemplateLoaderFactoryBean.class);
@@ -104,12 +107,12 @@ public class MustacheTemplateLoaderFactoryBean extends AbstractFactoryBean<Musta
 		this.resourceLoader = resourceLoader;
 	}
 
-	/// Build a composite resource loader that will automatically delegate to:
-	/// - [#resourceLoader].
-	/// - Spring application context.
-	/// - [ClassPathXmlApplicationContext]
-	/// - [FileSystemXmlApplicationContext]
-	/// - [ClasspathResourceLoader]
+	/// Build a composite resource loader that delegates, in this order, to:
+	/// - the resource loader set with [#setResourceLoader(ResourceLoader)], if any;
+	/// - the Spring application context, if any;
+	/// - if neither is set, a [ClassPathXmlApplicationContext] and a
+	///   [FileSystemXmlApplicationContext];
+	/// - a resource loader that always looks for resources in the classpath.
 	///
 	/// @return Resource loader.
 	protected ResourceLoader computeResourceLoader() {
@@ -156,9 +159,10 @@ public class MustacheTemplateLoaderFactoryBean extends AbstractFactoryBean<Musta
 		this.suffix = suffix;
 	}
 
-	/// Set [#partialAliases]
+	/// Add permanent partial aliases to the created template loader. They are added to the
+	/// aliases that are already set.
 	///
-	/// @param partialAliases New [#partialAliases]
+	/// @param partialAliases Partial aliases: partial name to template name.
 	public void setPartialAliases(Map<String, String> partialAliases) {
 		this.partialAliases.putAll(partialAliases);
 	}

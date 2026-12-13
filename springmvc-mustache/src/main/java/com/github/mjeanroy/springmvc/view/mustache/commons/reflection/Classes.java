@@ -30,17 +30,17 @@ import java.util.Map;
 
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.hasText;
 
-/// Commons static class utilities.
+/// Common static class utilities.
 public final class Classes {
 
 	private Classes() {
 	}
 
-	/// Check that a given class is available on
-	/// classpath.
+	/// Check whether a class is available on the classpath.
+	/// If the class is found, it is loaded and initialized.
 	///
-	/// @param klass Class name.
-	/// @return True if class is available, false otherwise.
+	/// @param klass Fully qualified class name.
+	/// @return `true` if class is available, `false` otherwise.
 	public static boolean isPresent(String klass) {
 		hasText(klass, "Class name must not be empty");
 		try {
@@ -52,14 +52,14 @@ public final class Classes {
 		}
 	}
 
-	/// Get annotation method value.
+	/// Get the value of an annotation attribute.
 	///
 	/// @param importingClassMetadata Metadata.
 	/// @param annotationClass        Annotation class to look for.
-	/// @param name                   Name of method.
-	/// @param defaultValue           Default value if original value is null.
+	/// @param name                   Attribute name.
+	/// @param defaultValue           Value returned if the annotation or the attribute is missing.
 	/// @param <T>                    Type of returned value.
-	/// @return Annotation value, or default value if original value is null.
+	/// @return Attribute value, or default value if the annotation or the attribute is missing.
 	@SuppressWarnings("unchecked")
 	public static <T> T getAnnotationValue(AnnotationMetadata importingClassMetadata, Class<?> annotationClass, String name, T defaultValue) {
 		Map<String, Object> attributes = importingClassMetadata.getAnnotationAttributes(annotationClass.getName());

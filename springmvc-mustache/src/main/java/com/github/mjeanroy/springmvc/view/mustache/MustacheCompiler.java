@@ -26,22 +26,30 @@ package com.github.mjeanroy.springmvc.view.mustache;
 
 import java.util.Map;
 
-/// Mustache compiler that can be used to compile mustache
-/// templates with optional partials.
+/// Engine-neutral Mustache compiler: it compiles Mustache templates, and the partials
+/// they include, into [MustacheTemplate] instances that can be rendered.
+///
+/// There are implementations for JMustache, Handlebars.java and Mustache.java. They load
+/// templates and partials with a [MustacheTemplateLoader], and the prefix, suffix and
+/// partial aliases set on the compiler are passed to this loader.
 public interface MustacheCompiler {
 
-	/// Compile template.
+	/// Compile the template with the given name.
+	///
+	/// The name is resolved by the template loader: partial aliases are applied first, then
+	/// the prefix and suffix are added if the name does not already contain them.
 	///
 	/// @param name Template name.
 	/// @return Compiled template.
+	/// @throws com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheCompilationException If the template cannot be loaded or compiled.
 	MustacheTemplate compile(String name);
 
-	/// Set prefix to prepend to template names before it is compiled.
+	/// Set the prefix prepended to template names when templates are loaded.
 	///
 	/// @param prefix New prefix value.
 	void setPrefix(String prefix);
 
-	/// Set suffix to append to template names before it is compiled.
+	/// Set the suffix appended to template names when templates are loaded.
 	///
 	/// @param suffix New suffix value.
 	void setSuffix(String suffix);
@@ -56,19 +64,21 @@ public interface MustacheCompiler {
 	/// @return Suffix.
 	String getSuffix();
 
-	/// Add temporary partials aliases.
+	/// Add temporary partial aliases. Each alias maps a partial name used in templates to
+	/// the name of the template to load instead.
 	///
-	/// These partials can be removed later with [#removeTemporaryPartialAliases()]
-	/// method.
+	/// These aliases can be removed later with [#removeTemporaryPartialAliases()].
+	/// [MustacheView] adds them before each rendering and removes them afterwards.
 	///
-	/// Implementation should be thread safe.
+	/// Implementations should be thread safe. The default template loader stores these
+	/// aliases per thread.
 	///
-	/// @param partialAliases Partials aliases to add.
+	/// @param partialAliases Partial aliases to add.
 	void addTemporaryPartialAliases(Map<String, String> partialAliases);
 
-	/// Remove temporary partial aliases previously added
-	/// with [#addTemporaryPartialAliases(java.util.Map)] method.
+	/// Remove the temporary partial aliases previously added
+	/// with [#addTemporaryPartialAliases(java.util.Map)].
 	///
-	/// Implementation should be thread safe.
+	/// Implementations should be thread safe.
 	void removeTemporaryPartialAliases();
 }

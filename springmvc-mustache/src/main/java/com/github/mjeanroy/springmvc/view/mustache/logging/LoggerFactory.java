@@ -30,6 +30,13 @@ import java.util.Iterator;
 import java.util.ServiceLoader;
 
 /// Factory for [Logger].
+///
+/// The logger implementation is selected in this order:
+/// 1. the first [LoggerProvider] found with the Java [ServiceLoader];
+/// 2. SLF4J, if it is on the classpath;
+/// 3. Log4j 2, if it is on the classpath;
+/// 4. Apache Commons Logging, if it is on the classpath;
+/// 5. otherwise, a logger that does nothing.
 public final class LoggerFactory {
 
 	/// The custom logger provider provided using the Service Provider Interface.
@@ -46,9 +53,9 @@ public final class LoggerFactory {
 	private LoggerFactory() {
 	}
 
-	/// Create logger from given class name as logger name.
+	/// Create a logger named after the given class.
 	///
-	/// @param klass Class name.
+	/// @param klass The class.
 	/// @return Logger.
 	public static Logger getLogger(Class<?> klass) {
 		// First, discover using the ServiceProvider API.

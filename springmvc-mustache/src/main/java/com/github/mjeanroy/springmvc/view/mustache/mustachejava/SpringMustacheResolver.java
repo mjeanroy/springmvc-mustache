@@ -33,7 +33,10 @@ import com.github.mustachejava.resolver.DefaultResolver;
 
 import java.io.Reader;
 
-/// Resolver for mustache templates.
+/// Mustache.java resolver that reads templates with a [MustacheTemplateLoader].
+///
+/// If the template loader cannot find a template, the default Mustache.java resolution
+/// (classpath, then file system) is used.
 public final class SpringMustacheResolver extends DefaultResolver {
 
 	private static final Logger log = LoggerFactory.getLogger(SpringMustacheResolver.class);

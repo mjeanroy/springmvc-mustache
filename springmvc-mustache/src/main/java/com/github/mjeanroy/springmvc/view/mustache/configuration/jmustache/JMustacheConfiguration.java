@@ -41,7 +41,12 @@ import static com.samskivert.mustache.Mustache.Compiler;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.unmodifiableCollection;
 
-/// Spring Configuration for mustache using [Mustache] engine.
+/// Spring configuration for the JMustache engine.
+///
+/// The [Mustache.Compiler] is configured with the `mustache.jmustache.*` properties
+/// (`nullValue`, `defaultValue`, `emptyStringIsFalse`, `zeroIsFalse`, `escapeHTML`,
+/// `strictSections` and `standardsMode`, see [JMustacheCompilerFactoryBean]). Then the
+/// [JMustacheCustomizer] beans are applied.
 @Configuration
 public class JMustacheConfiguration {
 
@@ -69,8 +74,8 @@ public class JMustacheConfiguration {
 	}
 
 	/// Build mustache compiler.
-	/// This compiler use an instance of [com.samskivert.mustache.Mustache.Compiler]
-	/// under the hood.
+	/// This compiler uses an instance of [com.samskivert.mustache.Mustache.Compiler]
+	/// under the hood. Templates and partials are loaded with the given template loader.
 	///
 	/// @param compiler JMustache compiler.
 	/// @param templateLoader Template loader.
@@ -82,7 +87,8 @@ public class JMustacheConfiguration {
 	}
 
 	/// Build original jmustache [Compiler] that will be used
-	/// internally to compile and render templates.
+	/// internally to compile and render templates. It is configured with the
+	/// `mustache.jmustache.*` properties and the customizers.
 	///
 	/// @return JMustache compiler.
 	@Bean

@@ -26,7 +26,7 @@ package com.github.mjeanroy.springmvc.view.mustache.commons.lang;
 
 import java.util.Collection;
 
-/// Commons static pre-conditions utilities.
+/// Common static pre-conditions utilities.
 public final class PreConditions {
 
 	private PreConditions() {
@@ -37,7 +37,7 @@ public final class PreConditions {
 	/// If object is null, a [java.lang.NullPointerException] is thrown
 	/// with given message.
 	///
-	/// If object is not null, it is automatically returns.
+	/// If object is not null, it is returned.
 	///
 	/// @param object  Object to check.
 	/// @param message Exception message.
@@ -59,6 +59,7 @@ public final class PreConditions {
 	/// @param message Exception message.
 	/// @param <T> Type of array elements.
 	/// @return Original array.
+	/// @throws java.lang.IllegalArgumentException if array is null or empty.
 	public static <T> T[] notEmpty(T[] array, String message) {
 		if (array == null || array.length == 0) {
 			throw new IllegalArgumentException(message);
@@ -72,8 +73,9 @@ public final class PreConditions {
 	///
 	/// @param array Collection to check.
 	/// @param message Exception message.
-	/// @param <T> Type of array elements.
+	/// @param <T> Type of collection elements.
 	/// @return Original collection.
+	/// @throws java.lang.IllegalArgumentException if collection is null or empty.
 	public static <T> Collection<T> notEmpty(Collection<T> array, String message) {
 		if (array == null || array.size() == 0) {
 			throw new IllegalArgumentException(message);

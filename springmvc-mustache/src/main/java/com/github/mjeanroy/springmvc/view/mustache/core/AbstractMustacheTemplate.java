@@ -30,7 +30,10 @@ import com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheExecutionE
 import java.io.Writer;
 import java.util.Map;
 
-/// Abstract that define commons code to template implementation.
+/// Base class of [MustacheTemplate] implementations.
+///
+/// Exceptions thrown by [#doExecute(Map, Writer)] are wrapped in a
+/// [MustacheExecutionException].
 public abstract class AbstractMustacheTemplate implements MustacheTemplate {
 
 	/// Create template.
@@ -47,14 +50,13 @@ public abstract class AbstractMustacheTemplate implements MustacheTemplate {
 		}
 	}
 
-	/// Process template execution.
+	/// Render the template.
 	///
-	/// This methods should rethrows exception since it will be
-	/// catches later (and a new [com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheExecutionException] will
-	/// be thrown).
+	/// Implementations do not need to catch exceptions: [#execute(Map, Writer)] wraps any
+	/// exception thrown by this method in a [MustacheExecutionException].
 	///
 	/// @param model Data model.
 	/// @param writer Target writer.
-	/// @throws Exception If something bad happens (will be catched an rethrows).
+	/// @throws Exception If the template cannot be rendered.
 	protected abstract void doExecute(Map<String, Object> model, Writer writer) throws Exception;
 }

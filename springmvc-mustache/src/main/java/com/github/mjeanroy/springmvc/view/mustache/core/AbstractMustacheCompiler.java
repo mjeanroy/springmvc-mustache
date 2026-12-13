@@ -35,8 +35,11 @@ import java.util.Map;
 
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
-/// Abstraction that define commons code to all mustache
-/// compilers.
+/// Base class of [MustacheCompiler] implementations.
+///
+/// Templates and partials are loaded with a [MustacheTemplateLoader], and the prefix,
+/// suffix and temporary partial aliases are passed to it. Exceptions thrown by
+/// [#doCompile(String)] are wrapped in a [MustacheCompilationException].
 public abstract class AbstractMustacheCompiler implements MustacheCompiler {
 
 	private static final Logger log = LoggerFactory.getLogger(AbstractMustacheCompiler.class);
@@ -65,15 +68,14 @@ public abstract class AbstractMustacheCompiler implements MustacheCompiler {
 		}
 	}
 
-	/// Process template compilation.
+	/// Compile the template.
 	///
-	/// This methods should rethrows exception since it will be
-	/// catches later (and a new [MustacheCompilationException] will
-	/// be thrown).
+	/// Implementations do not need to catch exceptions: [#compile(String)] wraps any
+	/// exception thrown by this method in a [MustacheCompilationException].
 	///
 	/// @param name Template name.
 	/// @return Mustache template.
-	/// @throws Exception If something bad happens (will be catched and rethrows).
+	/// @throws Exception If the template cannot be loaded or compiled.
 	protected abstract MustacheTemplate doCompile(String name) throws Exception;
 
 	@Override

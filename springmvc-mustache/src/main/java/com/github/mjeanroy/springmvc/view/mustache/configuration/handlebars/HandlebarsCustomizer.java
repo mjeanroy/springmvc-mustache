@@ -26,10 +26,13 @@ package com.github.mjeanroy.springmvc.view.mustache.configuration.handlebars;
 
 import com.github.jknack.handlebars.Handlebars;
 
-/// A customizer for [Handlebars] instance.
+/// A customizer for the [Handlebars] instance created by the library.
+///
+/// Customizers are applied after the `mustache.handlebars.*` properties. They are not
+/// applied to a [Handlebars] bean defined by the application.
 public interface HandlebarsCustomizer {
 
-	/// Customize [Handlebars] instance.
+	/// Customize the [Handlebars] instance. The instance is mutable: change it in place.
 	///
 	/// @param handlebars Handlebars instance.
 	void customize(Handlebars handlebars);

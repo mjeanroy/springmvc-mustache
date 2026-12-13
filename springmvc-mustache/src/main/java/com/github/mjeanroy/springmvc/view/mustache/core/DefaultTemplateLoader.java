@@ -45,10 +45,16 @@ import java.util.Objects;
 
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 
-/// Default template loader implementation.
+/// Default [MustacheTemplateLoader] implementation. It reads templates with a Spring
+/// [ResourceLoader].
 ///
-/// This class can be considered as thread safe if internal state is not
-/// modified (if prefix and suffix are not modified, or if aliases are not added).
+/// Templates are read as UTF-8 by default. A `null` charset means the platform default
+/// charset.
+///
+/// Temporary partial aliases are stored per thread, so that concurrent requests do not
+/// see each other's aliases. Other settings (prefix, suffix, charset and permanent partial
+/// aliases) should be set at startup. This class is thread safe as long as these
+/// settings are not changed while templates are loaded.
 public final class DefaultTemplateLoader implements MustacheTemplateLoader {
 
 	private static final Logger log = LoggerFactory.getLogger(DefaultTemplateLoader.class);
@@ -73,14 +79,14 @@ public final class DefaultTemplateLoader implements MustacheTemplateLoader {
 	private final Map<String, String> partialAliases = new HashMap<>();
 
 	/// Temporary partial aliases: i.e. aliases that can be added
-	/// before compilation with [#addPartialAliases(java.util.Map)] method and
+	/// before compilation with [#addTemporaryPartialAliases(java.util.Map)] method and
 	/// removed after compilation with [#removeTemporaryPartialAliases()] method.
-	/// This implementation use a thread local object to be thread safe.
+	/// This implementation uses a thread local object to be thread safe.
 	private final ThreadLocal<Map<String, String>> temporaryPartialAliases = ThreadLocal.withInitial(
 			HashMap::new
 	);
 
-	/// Build new template loader.
+	/// Build new template loader, without prefix and suffix.
 	///
 	/// @param resourceLoader Resource loader implementation to use.
 	public DefaultTemplateLoader(ResourceLoader resourceLoader) {
@@ -94,7 +100,7 @@ public final class DefaultTemplateLoader implements MustacheTemplateLoader {
 	///
 	/// @param resourceLoader Resource loader implementation to use.
 	/// @param prefix         Prefix to prepend to template name before loading it using resource loader.
-	/// @param suffix         Suffix to append to template before loading it using resource loader.
+	/// @param suffix         Suffix to append to template name before loading it using resource loader.
 	public DefaultTemplateLoader(ResourceLoader resourceLoader, String prefix, String suffix) {
 		this(resourceLoader);
 		this.prefix = notNull(prefix, "Prefix must not be null");

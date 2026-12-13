@@ -40,7 +40,12 @@ import java.util.Collection;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.unmodifiableCollection;
 
-/// Configure handlebar template engine.
+/// Spring configuration for the Handlebars.java engine.
+///
+/// The [Handlebars] instance is configured with the `mustache.handlebars.*` properties
+/// (`startDelimiter`, `endDelimiter`, `stringParams`, `deletePartialAfterMerge`,
+/// `infiniteLoops`, `parentScopeResolution` and `prettyPrint`, see [HandlebarsFactoryBean]).
+/// Then the [HandlebarsCustomizer] beans are applied.
 @Configuration
 public class HandlebarsConfiguration {
 
@@ -50,7 +55,7 @@ public class HandlebarsConfiguration {
 
 	private Collection<HandlebarsCustomizer> customizers;
 
-	/// Create configuration with with given environment.
+	/// Create configuration with given environment.
 	///
 	/// @param environment Environment, typically automatically injected by Spring.
 	@Autowired
@@ -68,8 +73,9 @@ public class HandlebarsConfiguration {
 	}
 
 	/// Build mustache compiler.
-	/// This compiler use an instance of [com.github.jknack.handlebars.Handlebars]
-	/// under the hood.
+	/// This compiler uses an instance of [com.github.jknack.handlebars.Handlebars]
+	/// under the hood. The template loader of this instance is replaced, so that templates
+	/// are loaded with the given template loader.
 	///
 	/// @param handlebars Handlebars instance.
 	/// @param templateLoader Template loader.
@@ -81,7 +87,8 @@ public class HandlebarsConfiguration {
 	}
 
 	/// Build original [com.github.jknack.handlebars.Handlebars] compiler
-	/// that will be used to compile and render templates.
+	/// that will be used to compile and render templates. It is configured with the
+	/// `mustache.handlebars.*` properties and the customizers.
 	///
 	/// @return Handlebars compiler.
 	@Bean

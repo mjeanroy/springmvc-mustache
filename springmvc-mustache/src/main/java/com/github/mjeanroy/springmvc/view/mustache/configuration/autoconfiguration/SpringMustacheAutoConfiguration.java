@@ -37,10 +37,15 @@ import org.springframework.boot.autoconfigure.mustache.MustacheAutoConfiguration
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
-/// Spring configuration for Mustache that will auto-configure:
-/// - Template loader.
-/// - Mustache engine (auto detected).
-/// - Spring View Resolver.
+/// Spring Boot auto-configuration for Mustache. It configures:
+/// - the template loader, unless a [MustacheTemplateLoader] bean is defined;
+/// - the Mustache engine, detected from the classpath (see
+///   [com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProvider#AUTO]),
+///   unless a [MustacheCompiler] bean is defined;
+/// - the Spring MVC view resolver, in a web application, unless a [MustacheViewResolver]
+///   bean is defined.
+///
+/// It runs before the Spring Boot Mustache auto-configuration ([MustacheAutoConfiguration]).
 @Configuration
 @AutoConfigureBefore(MustacheAutoConfiguration.class)
 public class SpringMustacheAutoConfiguration {

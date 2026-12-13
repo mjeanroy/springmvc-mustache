@@ -28,6 +28,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /// Utility to write `toString` methods easily.
+///
+/// The output looks like `com.example.Foo@1b6d3586{name="value", count=1}`: the class
+/// name, the identity hash code, then the fields.
 public class ToStringBuilder {
 
 	private static final char IDENTITY_SEPARATOR = '@';
@@ -53,7 +56,7 @@ public class ToStringBuilder {
 	/// The list of fields to output.
 	private final Map<String, String> fields;
 
-	/// Size of the string output being builded.
+	/// Size of the string output being built.
 	/// This is used to instantiate [StringBuilder] with the correct initial capacity.
 	private int size;
 
@@ -64,7 +67,7 @@ public class ToStringBuilder {
 		this.size = name.length() + identity.length() + 1;
 	}
 
-	/// Append field to the final output.
+	/// Append field to the final output. The value is quoted, unless it is `null`.
 	///
 	/// @param name  Field name.
 	/// @param value Field value.

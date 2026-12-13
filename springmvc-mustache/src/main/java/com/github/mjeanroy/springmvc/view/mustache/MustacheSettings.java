@@ -24,57 +24,71 @@
 
 package com.github.mjeanroy.springmvc.view.mustache;
 
-/// Set of default settings.
+/// Default values of the settings used by the view resolver, the template loader and
+/// the configuration classes.
+///
+/// Most of these values can be overridden with environment properties, such as
+/// `mustache.prefix` or `mustache.suffix`. See
+/// [com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheWebConfiguration].
 public final class MustacheSettings {
 
 	private MustacheSettings() {
 	}
 
-	/// Default prefix prepended to view names.
-	/// This prefix will be used by view resolver and mustache template
-	/// loader.
+	/// Default prefix prepended to view names (property `mustache.prefix`).
+	/// This prefix is used by the view resolver and the Mustache template loader.
 	public static final String PREFIX = "/templates/";
 
-	/// Default suffix appended to view names.
-	/// This suffix will be used by view resolver and mustache template
-	/// loader.
+	/// Default suffix appended to view names (property `mustache.suffix`).
+	/// This suffix is used by the view resolver and the Mustache template loader.
 	public static final String SUFFIX = ".template.html";
 
-	/// Default view resolver order defined
-	/// on [org.springframework.web.servlet.view.UrlBasedViewResolver#setOrder].
-	/// This settings set the order in which this [MustacheViewResolver]
-	/// will be evaluated.
+	/// Default order of the [MustacheViewResolver] among the view resolvers
+	/// (property `mustache.order`).
+	///
+	/// See [org.springframework.web.servlet.view.UrlBasedViewResolver#setOrder].
 	public static final int ORDER = 1;
 
-	/// Default cache settings defined
-	/// on [org.springframework.web.servlet.view.UrlBasedViewResolver#setCache].
+	/// Default cache setting of the [MustacheViewResolver] (property `mustache.cache`).
+	///
+	/// See [org.springframework.web.servlet.view.UrlBasedViewResolver#setCache].
 	public static final boolean CACHE = true;
 
-	/// Default cache settings defined
-	/// on [org.springframework.web.servlet.view.UrlBasedViewResolver#setCache].
-	/// This settings set the view names (or name patterns) that can be handled by
-	/// [MustacheViewResolver]
+	/// Default view names, or name patterns such as `*`, that the [MustacheViewResolver] can
+	/// handle (property `mustache.viewNames`, a comma-separated list).
+	///
+	/// See [org.springframework.web.servlet.view.UrlBasedViewResolver#setViewNames].
 	public static final String VIEW_NAMES = "*";
 
-	/// Default layout value
-	/// on [com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolver#setDefaultLayout(String)].
-	/// By default, this feature is disabled.
+	/// Default layout (property `mustache.defaultLayout`).
+	/// The default value is empty, which means that views are rendered without a layout.
+	///
+	/// See [MustacheViewResolver#setDefaultLayout(String)].
 	public static final String DEFAULT_LAYOUT = "";
 
-	/// Default key that can be used to map view to partials in default layout.
-	/// This property is set on [com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolver#setLayoutKey(String)].
+	/// Default layout key: the name of the partial that is replaced by the view in a layout
+	/// (property `mustache.layoutKey`).
+	///
+	/// See [MustacheViewResolver#setLayoutKey(String)].
 	public static final String LAYOUT_KEY = "content";
 
-	/// Default key that can be used to define layout mappings.
-	/// This property is set on [com.github.mjeanroy.springmvc.view.mustache.MustacheViewResolver#setLayoutMappings(java.util.Map)] (String)}.
+	/// Default layout mappings (property `mustache.layoutMappings`).
+	///
+	/// Mappings use the `viewName:layoutName` format and are separated by `;`, for example
+	/// `home:layouts/main;admin:layouts/admin`. The default value is empty, so there is no mapping.
+	///
+	/// See [MustacheViewResolver#setLayoutMappings(java.util.Map)].
 	public static final String LAYOUT_MAPPINGS = "";
 
-	/// Key used to store partials mapping in [org.springframework.web.servlet.ModelAndView] object.
-	/// If mapping is defined, it will be automatically used during
-	/// template compilation.
+	/// Key of the model entry that holds partial aliases (see
+	/// [org.springframework.web.servlet.ModelAndView]).
+	///
+	/// If this entry exists, it must be a `Map<String, String>` that maps a partial name to
+	/// a template name. [MustacheView] uses these aliases when it renders the template.
+	/// See [com.github.mjeanroy.springmvc.view.mustache.core.ModelAndMustacheView#addPartial(String, String)].
 	public static final String PARTIALS_KEY = "$$partials$$";
 
-	/// Default key that will be used to replace layout content
-	/// with view to display.
+	/// Layout key set on a new [MustacheViewResolver]: the name of the partial that is
+	/// replaced by the view in a layout.
 	public static final String DEFAULT_LAYOUT_KEY = "content";
 }

@@ -27,11 +27,18 @@ package com.github.mjeanroy.springmvc.view.mustache.configuration.spi;
 import com.github.mjeanroy.springmvc.view.mustache.MustacheCompiler;
 import com.github.mjeanroy.springmvc.view.mustache.MustacheTemplateLoader;
 
-/// Provider a mustache compiler, need to be registered using the Service Provider Interface
-/// available since java 6 (see: [ServiceLoader](https://docs.oracle.com/javase/7/docs/api/java/util/ServiceLoader.html)).
+/// Provides a mustache compiler. Implementations are discovered with the Java
+/// [ServiceLoader](https://docs.oracle.com/javase/8/docs/api/java/util/ServiceLoader.html)
+/// mechanism. To register one, add its class name to a
+/// `META-INF/services/com.github.mjeanroy.springmvc.view.mustache.configuration.spi.MustacheCompilerProvider`
+/// file. Implementations must have a public no-argument constructor.
+///
+/// Registered providers are used by
+/// [com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProvider#SPI].
 public interface MustacheCompilerProvider {
 
-	/// Create mustache compiler, returned value will be added to the application context.
+	/// Create the mustache compiler. The returned compiler is registered in the application
+	/// context.
 	///
 	/// @param templateLoader Template loader to use.
 	/// @return The mustache compiler.

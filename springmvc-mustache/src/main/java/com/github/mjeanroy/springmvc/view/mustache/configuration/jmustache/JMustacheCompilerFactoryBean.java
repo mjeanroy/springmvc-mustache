@@ -34,52 +34,64 @@ import java.util.Collection;
 import static java.util.Collections.emptyList;
 
 /// Factory used to create instance of [com.samskivert.mustache.Mustache.Compiler].
-/// Bean instance is thread safe.
+///
+/// Some defaults differ from the JMustache defaults: `nullValue` and `defaultValue` are
+/// empty strings, and `emptyStringIsFalse` and `zeroIsFalse` are `true`. Settings that are
+/// set to `null` are not applied. Customizers are applied last.
+///
+/// `defaultValue` is applied after `nullValue` and replaces it. Setting `nullValue` alone
+/// has no effect: also set `defaultValue` to `null`.
+///
+/// The created compiler is immutable, so it is thread safe.
 public class JMustacheCompilerFactoryBean extends AbstractFactoryBean<Mustache.Compiler> {
 
 	private static final Logger log = LoggerFactory.getLogger(JMustacheCompilerFactoryBean.class);
 
-	/// A value to use when a variable resolves to null. If this value is null (which is the
-	/// default `null` value), an exception will be thrown.
+	/// The value to use when a variable resolves to `null`. If this value is `null`, an
+	/// exception is thrown instead. Default is the empty string.
+	///
+	/// [#defaultValue] is applied after this value and replaces it when it is not `null`.
 	///
 	/// @see com.samskivert.mustache.Mustache.Compiler#nullValue
 	private String nullValue;
 
 	/// Use the given value for any variable that is missing, or otherwise resolves to `null`.
+	/// Default is the empty string.
 	///
 	/// @see com.samskivert.mustache.Mustache.Compiler#defaultValue
 	private String defaultValue;
 
-	/// If this value is `true`, empty string will be treated as a `` value, as in JavaScript
-	/// mustache implementation.
+	/// If this value is `true`, empty string will be treated as a `false` value, as in JavaScript
+	/// mustache implementation. Default is `true`.
 	///
 	/// @see com.samskivert.mustache.Mustache.Compiler#emptyStringIsFalse
 	private Boolean emptyStringIsFalse;
 
 	/// If this value is `true`, zero will be treated as a `false` value, as in JavaScript
-	/// mustache implementation.
+	/// mustache implementation. Default is `true`.
 	///
 	/// @see com.samskivert.mustache.Mustache.Compiler#zeroIsFalse
 	private Boolean zeroIsFalse;
 
-	/// Does or does not escape HTML by default.
+	/// Whether or not to escape HTML. Default is `true`.
 	///
 	/// @see com.samskivert.mustache.Mustache.Compiler#escapeHTML
 	private Boolean escapeHTML;
 
 	/// Whether or not to throw an exception when a section resolves to a missing value. If
 	/// `false`, the section is simply omitted (or included in the case of inverse sections).
+	/// Default is `false`.
 	///
 	/// @see com.samskivert.mustache.Mustache.Compiler#strictSections
 	private Boolean strictSections;
 
-	/// Whether or not standards mode is enabled.
+	/// Whether or not standards mode is enabled. Default is `false`.
 	///
 	/// @see com.samskivert.mustache.Mustache.Compiler#standardsMode
 	private Boolean standardsMode;
 
-	/// List of customizers that will be applied on [Mustache.Compiler] instance
-	/// before creating object instance.
+	/// List of customizers that will be applied on [Mustache.Compiler] instance,
+	/// after the other settings.
 	private Collection<JMustacheCustomizer> customizers;
 
 	/// Create factory with default settings.

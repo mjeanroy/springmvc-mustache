@@ -50,11 +50,11 @@ public class SpiConfiguration {
 	/// Create mustache compiler by loading available implementation from the SPI
 	/// interface ([ServiceLoader]).
 	///
-	/// The first detected configuration is automatically used.
+	/// The first provider found is used. A warning is logged if there are several.
 	///
 	/// @param templateLoader Template loader.
 	/// @return The mustache compiler.
-	/// @throws MustacheCompilerProviderException If not providers have been detected.
+	/// @throws MustacheCompilerProviderException If no provider has been found.
 	@Bean
 	public MustacheCompiler mustacheCompiler(MustacheTemplateLoader templateLoader) {
 		List<MustacheCompilerProvider> providers = new ArrayList<>();

@@ -34,12 +34,15 @@ import java.lang.annotation.Target;
 
 import static com.github.mjeanroy.springmvc.view.mustache.configuration.MustacheProvider.AUTO;
 
-/// Automatically enable Mustache template rendering.
+/// Enable Mustache template rendering in a Spring MVC application.
 ///
-/// This is the equivalent of enabling:
-/// - [MustacheTemplateLoaderConfiguration]
-/// - [MustacheEngineConfiguration]
-/// - [MustacheWebConfiguration]
+/// This is the equivalent of importing:
+/// - [MustacheTemplateLoaderConfiguration], which registers the template loader;
+/// - [MustacheEngineConfiguration], which registers the compiler of the selected [#provider()];
+/// - [MustacheWebConfiguration], which registers the view resolver.
+///
+/// Settings are read from the Spring environment, and from the `mustache.properties` file
+/// at the root of the classpath if it exists (see [MustacheWebConfiguration]).
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @Documented
@@ -50,10 +53,10 @@ import static com.github.mjeanroy.springmvc.view.mustache.configuration.Mustache
 })
 public @interface EnableMustache {
 
-	/// Set mustache provider implementation to import.
+	/// The Mustache provider (template engine) to use.
 	///
-	/// Default is provider that detect class available on classpath and
-	/// select best implementation.
+	/// The default, [MustacheProvider#AUTO], uses the first provider available on the
+	/// classpath (see [MustacheProvider#AUTO] for the order).
 	///
 	/// @return Mustache provider mode.
 	MustacheProvider provider() default AUTO;

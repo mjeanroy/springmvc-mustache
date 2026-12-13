@@ -31,11 +31,15 @@ import com.github.mjeanroy.springmvc.view.mustache.logging.LoggerFactory;
 import com.github.mustachejava.DefaultMustacheFactory;
 import com.github.mustachejava.MustacheResolver;
 
-/// Implementation of mustache factory that use a template loader
-/// internally.
+/// Mustache.java factory that resolves partials with a [MustacheTemplateLoader].
 ///
-/// Future release of mustache.java will support custom template resolver, this
-/// implementation will be useless ([GitHub](https://github.com/spullara/mustache.java/pull/105)).
+/// Compared to [DefaultMustacheFactory], this factory:
+/// - resolves partial names with the template loader, so the prefix, suffix and partial
+///   aliases are applied;
+/// - treats the number zero as a falsey value
+///   (see [GitHub](https://github.com/spullara/mustache.java/pull/111)).
+///
+/// Use it with a [SpringMustacheResolver] that uses the same template loader.
 public final class SpringMustacheFactory extends DefaultMustacheFactory {
 
 	private static final Logger log = LoggerFactory.getLogger(SpringMustacheFactory.class);

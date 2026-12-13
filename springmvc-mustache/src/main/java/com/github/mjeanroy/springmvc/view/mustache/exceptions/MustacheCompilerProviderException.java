@@ -24,12 +24,14 @@
 
 package com.github.mjeanroy.springmvc.view.mustache.exceptions;
 
-/// Exception thrown when template compilation failed.
+/// Exception thrown when no
+/// [com.github.mjeanroy.springmvc.view.mustache.configuration.spi.MustacheCompilerProvider]
+/// implementation can be found with the Java service loader.
 public final class MustacheCompilerProviderException extends RuntimeException {
 
-	/// Build new exception using origin exception.
+	/// Build new exception with the given message.
 	///
-	/// @param message Original exception.
+	/// @param message Error message.
 	public MustacheCompilerProviderException(String message) {
 		super(message);
 	}

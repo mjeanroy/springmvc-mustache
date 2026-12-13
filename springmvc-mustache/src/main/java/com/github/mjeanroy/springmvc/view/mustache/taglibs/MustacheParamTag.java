@@ -28,7 +28,11 @@ import javax.servlet.jsp.JspException;
 import javax.servlet.jsp.tagext.BodyTagSupport;
 import javax.servlet.jsp.tagext.Tag;
 
-/// A JSP tag that can be used to specify a mustache parameter.
+/// JSP tag (`mustache:parameter`) that sets a parameter of the enclosing
+/// `mustache:render` tag (see [MustacheRenderTag]).
+///
+/// It must be nested directly in a `mustache:render` tag, and its `name` attribute must
+/// not be empty.
 public class MustacheParamTag extends BodyTagSupport {
 
 	/// Parameter name.

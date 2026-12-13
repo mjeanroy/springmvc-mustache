@@ -32,8 +32,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
-/// Abstraction that create basic beans to use with
-/// mustache template engine.
+/// Spring configuration that registers the
+/// [com.github.mjeanroy.springmvc.view.mustache.MustacheTemplateLoader] bean.
+///
+/// The prefix and suffix are read from the `mustache.prefix` and `mustache.suffix`
+/// properties.
 @Configuration
 public class MustacheTemplateLoaderConfiguration {
 
@@ -50,8 +53,9 @@ public class MustacheTemplateLoaderConfiguration {
 	}
 
 	/// Build mustache template loader.
-	/// This compiler use an instance of [org.springframework.core.io.DefaultResourceLoader]
-	/// under the hood.
+	///
+	/// Templates are loaded with the application context (as a resource loader), then from
+	/// the classpath. See [MustacheTemplateLoaderFactoryBean#computeResourceLoader()].
 	///
 	/// @return Mustache template loader implementation.
 	@Bean

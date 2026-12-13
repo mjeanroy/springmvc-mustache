@@ -34,7 +34,19 @@ import javax.servlet.jsp.tagext.TagSupport;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/// A JSP tag that can be used to render a mustache template.
+/// JSP tag (`mustache:render`) that renders a mustache template.
+///
+/// The `template` attribute is the name of the template to render. Parameters are set
+/// with nested `mustache:parameter` tags (see [MustacheParamTag]):
+///
+/// ```
+/// <mustache:render template="hello">
+///   <mustache:parameter name="name" value="${name}"/>
+/// </mustache:render>
+/// ```
+///
+/// The template is compiled with the `compiler` attribute if it is set. Otherwise, the
+/// [MustacheCompiler] bean of the Spring web application context is used.
 public class MustacheRenderTag extends TagSupport {
 
 	/// Mustache compiler to use.

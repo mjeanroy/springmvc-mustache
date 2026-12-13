@@ -39,8 +39,17 @@ import java.util.Map;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 import static java.util.Collections.unmodifiableMap;
 
-/// Implementation of mustache view.
-/// Use jmustache internally as template compiler.
+/// Spring MVC view that renders a Mustache template with a [MustacheCompiler].
+///
+/// The view URL is the name of the template to render. When a layout is used, this is the
+/// layout's name, and the view itself is included through a partial alias (see
+/// [MustacheViewResolver#setLayoutKey(String)]).
+///
+/// Partial aliases come from this view (see [#addAlias(String, String)]) and from the
+/// model entry [MustacheSettings#PARTIALS_KEY], if it exists. They are added to the
+/// compiler only while the template is rendered.
+///
+/// The default content type is `text/html; charset=utf-8`.
 public class MustacheView extends AbstractTemplateView {
 
 	private static final Logger log = LoggerFactory.getLogger(MustacheView.class);
@@ -72,7 +81,7 @@ public class MustacheView extends AbstractTemplateView {
 		return compiler;
 	}
 
-	/// Add partials mapping.
+	/// Add partial aliases. Each alias maps a partial name to the name of the template to use.
 	///
 	/// @param aliases New aliases.
 	public void addAliases(Map<String, String> aliases) {
@@ -82,10 +91,10 @@ public class MustacheView extends AbstractTemplateView {
 		}
 	}
 
-	/// Add alias mapping.
+	/// Add a partial alias.
 	///
-	/// @param key Partial key.
-	/// @param value Partial name.
+	/// @param key Partial name used in templates.
+	/// @param value Name of the template to use for this partial.
 	public void addAlias(String key, String value) {
 		this.aliases.put(
 				notNull(key, "Key must not be null"),
@@ -93,9 +102,9 @@ public class MustacheView extends AbstractTemplateView {
 		);
 	}
 
-	/// Get list of aliases that map alias name to partial path.
+	/// Get the partial aliases of this view: partial name to template name.
 	///
-	/// @return Aliases.
+	/// @return Aliases, as an unmodifiable map.
 	public Map<String, String> getAliases() {
 		return unmodifiableMap(aliases);
 	}

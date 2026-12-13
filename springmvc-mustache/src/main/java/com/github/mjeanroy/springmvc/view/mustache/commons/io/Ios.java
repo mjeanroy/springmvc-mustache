@@ -42,8 +42,10 @@ public final class Ios {
 	private Ios() {
 	}
 
-	/// Read input reader: extract content and return it as
-	/// a String.
+	/// Read the whole content of a reader, return it as a String, and close the reader.
+	///
+	/// Line separators are replaced by the system line separator, and a trailing line
+	/// separator is removed.
 	///
 	/// @param reader Reader input.
 	/// @return String content.

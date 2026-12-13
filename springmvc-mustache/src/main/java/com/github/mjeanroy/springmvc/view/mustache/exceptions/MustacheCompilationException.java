@@ -24,10 +24,11 @@
 
 package com.github.mjeanroy.springmvc.view.mustache.exceptions;
 
-/// Exception thrown when template compilation failed.
+/// Exception thrown when a template cannot be compiled, including when it cannot be found
+/// or read. The cause is the original exception.
 public final class MustacheCompilationException extends RuntimeException {
 
-	/// Build new exception using origin exception.
+	/// Build new exception using original exception.
 	///
 	/// @param ex Original exception.
 	public MustacheCompilationException(Exception ex) {

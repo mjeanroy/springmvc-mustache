@@ -42,7 +42,11 @@ import java.util.Collection;
 
 import static java.util.Collections.emptyList;
 
-/// Spring configuration for [MustacheJavaCompiler] engine.
+/// Spring configuration for the Mustache.java engine ([MustacheJavaCompiler]).
+///
+/// The [MustacheFactory] is a [SpringMustacheFactory], configured with the
+/// `mustache.mustachejava.recursionLimit` property. Then the [MustacheJavaCustomizer]
+/// beans are applied.
 @Configuration
 public class MustacheJavaConfiguration {
 
@@ -80,7 +84,7 @@ public class MustacheJavaConfiguration {
 		return new MustacheJavaCompiler(mustacheFactory, templateLoader);
 	}
 
-	/// The mustache template resolver, use [MustacheTemplateLoader].
+	/// The mustache template resolver: templates are read with the [MustacheTemplateLoader].
 	///
 	/// @param templateLoader Template loader.
 	/// @return The template resolver.

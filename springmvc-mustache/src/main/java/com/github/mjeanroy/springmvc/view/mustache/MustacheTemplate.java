@@ -27,13 +27,16 @@ package com.github.mjeanroy.springmvc.view.mustache;
 import java.io.Writer;
 import java.util.Map;
 
-/// Mustache template that is already compiled and can be rendered using given model
-/// data and writer output.
+/// A compiled Mustache template. It can be rendered with model data to a [Writer].
+///
+/// Instances are created by [MustacheCompiler#compile(String)].
 public interface MustacheTemplate {
 
-	/// Render template and print output to given writer.
+	/// Render the template with the given model, and write the output to the given writer.
+	/// The writer is not closed.
 	///
 	/// @param model Model object that will be rendered into template.
 	/// @param writer Writer output.
+	/// @throws com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheExecutionException If the template cannot be rendered.
 	void execute(Map<String, Object> model, Writer writer);
 }

@@ -40,7 +40,10 @@ import java.util.Objects;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.lang.PreConditions.notNull;
 import static com.samskivert.mustache.Mustache.Compiler;
 
-/// Mustache Compiler using JMustache as real implementation.
+/// Mustache compiler that uses JMustache.
+///
+/// Templates and partials are loaded with the [MustacheTemplateLoader], not with the
+/// template loader of the JMustache [Compiler].
 public final class JMustacheCompiler extends AbstractMustacheCompiler {
 
 	private static final Logger log = LoggerFactory.getLogger(JMustacheCompiler.class);
@@ -50,7 +53,7 @@ public final class JMustacheCompiler extends AbstractMustacheCompiler {
 
 	/// Build new mustache compiler using JMustache API.
 	///
-	/// This compiler need a [Compiler] to produce compiled template
+	/// This compiler needs a [Compiler] to produce compiled template
 	/// and a [MustacheTemplateLoader] to load partials defined in templates.
 	///
 	/// @param compiler JMustache Compiler.
@@ -72,11 +75,12 @@ public final class JMustacheCompiler extends AbstractMustacheCompiler {
 		}
 	}
 
-	/// Load template.
+	/// Compile the template read from the given reader. Partials are loaded with the given
+	/// template loader.
 	///
-	/// @param template Template to load.
-	/// @param templateLoader Template loader to use.
-	/// @return The template.
+	/// @param template Template to compile.
+	/// @param templateLoader Template loader to use for partials.
+	/// @return The compiled template.
 	protected Template getTemplate(Reader template, MustacheTemplateLoader templateLoader) {
 		return compiler.withLoader(new JMustacheTemplateLoader(templateLoader)).compile(template);
 	}

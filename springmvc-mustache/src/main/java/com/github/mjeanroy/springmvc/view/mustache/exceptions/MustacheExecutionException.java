@@ -24,10 +24,10 @@
 
 package com.github.mjeanroy.springmvc.view.mustache.exceptions;
 
-/// Exception thrown when template execution failed.
+/// Exception thrown when a template cannot be rendered. The cause is the original exception.
 public final class MustacheExecutionException extends RuntimeException {
 
-	/// Build new exception using origin exception.
+	/// Build new exception using original exception.
 	///
 	/// @param ex Original exception.
 	public MustacheExecutionException(Exception ex) {

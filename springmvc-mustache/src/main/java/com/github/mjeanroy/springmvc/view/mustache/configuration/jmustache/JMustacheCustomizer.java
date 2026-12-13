@@ -26,13 +26,17 @@ package com.github.mjeanroy.springmvc.view.mustache.configuration.jmustache;
 
 import com.samskivert.mustache.Mustache;
 
-/// A customizer for [Mustache.Compiler] instance.
+/// A customizer for the JMustache [Mustache.Compiler] created by the library.
+///
+/// Customizers are applied after the `mustache.jmustache.*` properties. They are not
+/// applied to a [Mustache.Compiler] bean defined by the application.
 public interface JMustacheCustomizer {
 
-	/// Customize JMustache Compiler and returns new instance.
+	/// Customize the JMustache compiler and return the new instance.
 	///
-	/// Since [Mustache.Compiler] is immutable, it is required to returns the new
-	/// instance that will be registered in the application context.
+	/// Since [Mustache.Compiler] is immutable, the customizer must return the new
+	/// instance. This instance is passed to the next customizer, and the last one is
+	/// registered in the application context.
 	///
 	/// @param compiler The initial mustache compiler.
 	/// @return The customized mustache compiler.

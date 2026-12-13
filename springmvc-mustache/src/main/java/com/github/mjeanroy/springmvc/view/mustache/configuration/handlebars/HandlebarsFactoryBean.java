@@ -34,6 +34,9 @@ import java.util.Collection;
 import static java.util.Collections.emptyList;
 
 /// Factory used to create instance of [com.github.jknack.handlebars.Handlebars].
+///
+/// Settings that are not set (`null`) keep the Handlebars.java defaults. Customizers are
+/// applied last.
 public class HandlebarsFactoryBean extends AbstractFactoryBean<Handlebars> {
 
 	private static final Logger log = LoggerFactory.getLogger(HandlebarsFactoryBean.class);
@@ -48,7 +51,7 @@ public class HandlebarsFactoryBean extends AbstractFactoryBean<Handlebars> {
 	/// @see Handlebars#setEndDelimiter(String)
 	private String endDelimiter;
 
-	/// If `true`, missing helper parameters will be resolve to their names.
+	/// If `true`, missing helper parameters will be resolved to their names.
 	///
 	/// @see Handlebars#stringParams()
 	private Boolean stringParams;
@@ -58,13 +61,13 @@ public class HandlebarsFactoryBean extends AbstractFactoryBean<Handlebars> {
 	/// @see Handlebars#deletePartialAfterMerge()
 	private Boolean deletePartialAfterMerge;
 
-	/// If `true`, templates will be able to call him self directly or indirectly
+	/// If `true`, templates will be able to call themselves, directly or indirectly.
 	///
 	/// @see Handlebars#infiniteLoops()
 	private Boolean infiniteLoops;
 
-	/// Set to `true`, if we want to extend lookup to parent scope, like Mustache Spec.
-	/// Or `false`, if lookup is restricted to current scope, like handlebars.js.
+	/// Set to `true` to extend lookup to the parent scope, like the Mustache spec,
+	/// or to `false` to restrict lookup to the current scope, like handlebars.js.
 	///
 	/// @see Handlebars#parentScopeResolution()
 	private Boolean parentScopeResolution;
@@ -74,8 +77,8 @@ public class HandlebarsFactoryBean extends AbstractFactoryBean<Handlebars> {
 	/// @see Handlebars#prettyPrint()
 	private Boolean prettyPrint;
 
-	/// List of customizers that will be applied on [Handlebars] instance
-	/// before creating object instance.
+	/// List of customizers that will be applied on [Handlebars] instance,
+	/// after the other settings.
 	private Collection<HandlebarsCustomizer> customizers;
 
 	/// Create factory with default settings.

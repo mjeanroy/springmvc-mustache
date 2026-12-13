@@ -26,10 +26,16 @@ package com.github.mjeanroy.springmvc.view.mustache.configuration.mustachejava;
 
 import com.github.mustachejava.MustacheFactory;
 
-/// A customizer for [MustacheFactory] instance.
+/// A customizer for the Mustache.java [MustacheFactory] created by the library.
+///
+/// Customizers are applied after the `mustache.mustachejava.*` properties. They are not
+/// applied to a [MustacheFactory] bean defined by the application.
 public interface MustacheJavaCustomizer {
 
-	/// Customize MustacheJava factory.
+	/// Customize the Mustache.java factory in place.
+	///
+	/// The factory is a
+	/// [com.github.mjeanroy.springmvc.view.mustache.mustachejava.SpringMustacheFactory].
 	///
 	/// @param mustacheFactory The initial mustache factory.
 	void customize(MustacheFactory mustacheFactory);

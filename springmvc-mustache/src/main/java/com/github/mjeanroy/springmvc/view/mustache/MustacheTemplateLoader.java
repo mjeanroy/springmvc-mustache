@@ -28,40 +28,49 @@ import java.io.Reader;
 import java.nio.charset.Charset;
 import java.util.Map;
 
-/// Mustache template loader.
+/// Loads Mustache templates and partials by name.
 ///
-/// Resource are retrieved using [org.springframework.core.io.DefaultResourceLoader] by default unless a
-/// specific resource loader is used during construction.
+/// A template name is resolved to a location in two steps:
+/// 1. If the name is a partial alias (see [#addPartialAliases(Map)] and
+///    [#addTemporaryPartialAliases(Map)]), it is replaced by the template name it maps to.
+/// 2. The prefix is prepended unless the name already starts with it, and the suffix is
+///    appended unless the name already ends with it. A `null` prefix or suffix is not added.
 ///
-/// Prefix and Suffix can be set, these will be used to retrieve template by its name (if given
-/// does not already starts with prefix and does not already ends with suffix).
+/// For example, with the prefix `/templates/` and the suffix `.template.html`:
 ///
-/// For example:
-/// - If prefix and suffix are null:
-///   getTemplate("foo"); // Call internally resourceLoader.getResource("foo");
-/// - If prefix or suffix are not null:
-///   getTemplate("foo"); // Call internally resourceLoader.getResource({prefix} + "foo" + {suffix});
+/// ```
+/// resolve("foo");                // "/templates/foo.template.html"
+/// resolve("/templates/foo");     // "/templates/foo.template.html"
+/// resolve("foo.template.html");  // "/templates/foo.template.html"
+/// ```
+///
+/// The default implementation is
+/// [com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoader]. It reads
+/// templates with a Spring [org.springframework.core.io.ResourceLoader].
 public interface MustacheTemplateLoader {
 
-	/// Get template from name.
+	/// Open the template with the given name, resolved with [#resolve(String)].
+	///
+	/// The caller is responsible for closing the returned reader.
 	///
 	/// @param name Name of template.
 	/// @return Template reader.
+	/// @throws com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheTemplateNotFoundException If the template does not exist.
 	Reader getTemplate(String name);
 
-	/// Resolve template location from template name.
-	/// This location must include prefix and suffix of template location.
+	/// Resolve the template location from the template name. Partial aliases are applied
+	/// first, then the prefix and the suffix are added (see the class documentation).
 	///
 	/// @param name Template name.
 	/// @return Full template location.
 	String resolve(String name);
 
-	/// Set prefix on template names.
+	/// Set the prefix prepended to template names.
 	///
 	/// @param prefix New prefix.
 	void setPrefix(String prefix);
 
-	/// Set suffix on template names.
+	/// Set the suffix appended to template names.
 	///
 	/// @param suffix New suffix.
 	void setSuffix(String suffix);
@@ -83,31 +92,33 @@ public interface MustacheTemplateLoader {
 
 	/// Get suffix used on template names.
 	///
-	/// @return Prefix.
+	/// @return Suffix.
 	String getSuffix();
 
-	/// Add partials mapping.
+	/// Add permanent partial aliases. Each alias maps a partial name used in templates to
+	/// the name of the template to load instead.
 	///
-	/// These partials cannot be removed.
+	/// These aliases cannot be removed. To add aliases for one rendering only, use
+	/// [#addTemporaryPartialAliases(java.util.Map)].
 	///
-	/// If you need partials aliases and remove them after compilation,
-	/// use [#addTemporaryPartialAliases(java.util.Map)] method.
-	///
-	/// @param partialAliases Partials aliases.
+	/// @param partialAliases Partial aliases.
 	void addPartialAliases(Map<String, String> partialAliases);
 
-	/// Add temporary partials aliases.
+	/// Add temporary partial aliases. Each alias maps a partial name used in templates to
+	/// the name of the template to load instead. Temporary aliases take precedence over
+	/// permanent aliases.
 	///
-	/// These partials can be removed later with [#removeTemporaryPartialAliases()]
-	/// method.
+	/// These aliases can be removed later with [#removeTemporaryPartialAliases()].
 	///
-	/// Implementation should be thread safe.
+	/// Implementations should be thread safe, so that concurrent renderings do not see
+	/// each other's aliases.
 	///
-	/// @param partialAliases Partials aliases to add.
+	/// @param partialAliases Partial aliases to add.
 	void addTemporaryPartialAliases(Map<String, String> partialAliases);
 
-	/// Remove temporary partial aliases previously added
-	/// with [#addTemporaryPartialAliases(java.util.Map)] method.
-	/// Implementation should be thread safe.
+	/// Remove the temporary partial aliases previously added
+	/// with [#addTemporaryPartialAliases(java.util.Map)].
+	///
+	/// Implementations should be thread safe.
 	void removeTemporaryPartialAliases();
 }

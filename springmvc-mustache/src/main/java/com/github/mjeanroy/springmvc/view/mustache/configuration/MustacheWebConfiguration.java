@@ -46,10 +46,18 @@ import static java.lang.String.valueOf;
 import static java.util.Collections.emptyMap;
 import static java.util.Collections.unmodifiableMap;
 
-/// Spring Web configuration for mustache engine.
+/// Spring Web configuration for mustache engine. It registers the [MustacheViewResolver].
 ///
-/// This configuration will automatically load `mustache.properties` file if
-/// available on the classpath to configure the engine.
+/// This configuration automatically loads the `mustache.properties` file, if it exists at
+/// the root of the classpath. The view resolver is configured with these properties:
+/// - `mustache.prefix` and `mustache.suffix`: see [#getPrefix()] and [#getSuffix()];
+/// - `mustache.order`: see [#getOrder()];
+/// - `mustache.cache`: see [#getCache()];
+/// - `mustache.viewNames`: see [#getViewNames()];
+/// - `mustache.defaultLayout`, `mustache.layoutKey` and `mustache.layoutMappings`: see
+///   [#getDefaultLayout()], [#getLayoutKey()] and [#getLayoutMappings()].
+///
+/// Set the `mustache.viewResolver` property to `false` to disable the view resolver.
 @Configuration
 @PropertySource(
 		value = "classpath:mustache.properties",
@@ -164,15 +172,22 @@ public class MustacheWebConfiguration {
 
 	/// Resolve default layout to use.
 	///
-	/// This layout can be used to define template to be used as main layout and render
-	/// view within this layout.
+	/// The default layout is the template used as main layout: views are rendered within
+	/// this layout.
+	///
+	/// Default is to look for "mustache.defaultLayout" property or use
+	/// [MustacheSettings#DEFAULT_LAYOUT] (no default layout) if property cannot be resolved.
 	///
 	/// @return Layout name.
 	public String getDefaultLayout() {
 		return environment.getProperty("mustache.defaultLayout", MustacheSettings.DEFAULT_LAYOUT).trim();
 	}
 
-	/// Resolve default key to use as partials alias in default view layout.
+	/// Resolve the layout key: the name of the partial that is replaced by the view in a
+	/// layout.
+	///
+	/// Default is to look for "mustache.layoutKey" property or use [MustacheSettings#LAYOUT_KEY] if
+	/// property cannot be resolved.
 	///
 	/// @return Partial key in layout.
 	public String getLayoutKey() {
@@ -181,8 +196,8 @@ public class MustacheWebConfiguration {
 
 	/// Resolve view names matchers of mustache view resolver.
 	///
-	/// Default is to look for "mustache.viewNames" property or use [MustacheSettings#VIEW_NAMES] if
-	/// property cannot be resolved.
+	/// Default is to look for "mustache.viewNames" property (a comma-separated list) or use
+	/// [MustacheSettings#VIEW_NAMES] if property cannot be resolved.
 	///
 	/// @return View names patterns.
 	public String[] getViewNames() {
@@ -194,9 +209,15 @@ public class MustacheWebConfiguration {
 		return names;
 	}
 
-	/// Get mappings to use with resolvers.
+	/// Resolve layout mappings: the views that are rendered with a specific layout.
 	///
-	/// @return Layouts mappings
+	/// Default is to look for "mustache.layoutMappings" property or use
+	/// [MustacheSettings#LAYOUT_MAPPINGS] if property cannot be resolved. Mappings use the
+	/// `viewName:layoutName` format and are separated by `;`, for example
+	/// `home:layouts/main;admin:layouts/admin`.
+	///
+	/// @return Layout mappings: view name to layout name (unmodifiable).
+	/// @throws IllegalArgumentException If a mapping does not use the `viewName:layoutName` format.
 	public Map<String, String> getLayoutMappings() {
 		String mappingsValues = environment.getProperty("mustache.layoutMappings", MustacheSettings.LAYOUT_MAPPINGS).trim();
 

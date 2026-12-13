@@ -33,16 +33,22 @@ import com.github.mustachejava.MustacheFactory;
 
 import java.util.Objects;
 
-/// Mustache compiler.
-/// This compiler use internally mustache.java as real implementation.
+/// Mustache compiler that uses Mustache.java.
+///
+/// Templates are compiled by the [MustacheFactory]. With a [SpringMustacheFactory],
+/// templates and partials are loaded with the template loader, so the prefix, suffix and
+/// partial aliases are applied.
 public final class MustacheJavaCompiler extends AbstractMustacheCompiler {
 
 	/// Implementation of [MustacheFactory] used internally
 	/// to compile mustache templates.
 	private final MustacheFactory mustacheFactory;
 
-	/// Build new compiler based on mustache.java.
-	/// An instance of [SpringMustacheFactory] that used template loader is automatically created.
+	/// Build new compiler based on Mustache.java.
+	///
+	/// The factory should be a [SpringMustacheFactory] that uses the same template loader.
+	/// Otherwise, templates are resolved by the factory, and the prefix, suffix and partial
+	/// aliases of this compiler may be ignored.
 	///
 	/// @param mustacheFactory The Mustache Factory implementation.
 	/// @param templateLoader Template loader.

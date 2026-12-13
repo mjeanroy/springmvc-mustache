@@ -50,13 +50,15 @@ import java.util.ServiceLoader;
 import static com.github.mjeanroy.springmvc.view.mustache.commons.reflection.Classes.isPresent;
 import static java.util.Arrays.sort;
 
-/// Set of mustache provider.
-/// A mustache provider is an implementation that can be used
-/// to render mustache templates.
+/// The Mustache providers: the template engines that can render Mustache templates.
+///
+/// Each provider can tell whether its engine is available ([#isAvailable()]), and
+/// names the Spring configuration class that registers its compiler
+/// ([#configurationClass()]).
 public enum MustacheProvider {
 
-	/// Mustache implementation that use implementation registered using the ServiceProvider Interface added
-	/// with jdk 1.6.
+	/// Compiler created by a [MustacheCompilerProvider] registered with the Java
+	/// [ServiceLoader] mechanism.
 	SPI {
 		@Override
 		public boolean isAvailable() {
@@ -74,8 +76,7 @@ public enum MustacheProvider {
 		}
 	},
 
-	/// Mustache implementation that use jmustache as
-	/// internal compiler.
+	/// [JMustache](https://github.com/samskivert/jmustache) engine.
 	JMUSTACHE {
 		@Override
 		public boolean isAvailable() {
@@ -112,8 +113,7 @@ public enum MustacheProvider {
 		}
 	},
 
-	/// Mustache implementation that use handlebar java as
-	/// internal compiler.
+	/// [Handlebars.java](https://github.com/jknack/handlebars.java) engine.
 	HANDLEBARS {
 		@Override
 		public boolean isAvailable() {
@@ -163,8 +163,7 @@ public enum MustacheProvider {
 		}
 	},
 
-	/// Mustache implementation that use mustache.java java as
-	/// internal compiler.
+	/// [Mustache.java](https://github.com/spullara/mustache.java) engine.
 	MUSTACHE_JAVA {
 		@Override
 		public boolean isAvailable() {
@@ -194,8 +193,11 @@ public enum MustacheProvider {
 		}
 	},
 
-	/// Option that detect class available on classpath
-	/// and select the best implementation.
+	/// Use the first available provider, in this order: [#SPI], [#JMUSTACHE], [#HANDLEBARS]
+	/// and [#MUSTACHE_JAVA].
+	///
+	/// If no provider is available, [#configurationClass()] and
+	/// [#instantiate(ApplicationContext)] throw an [IllegalArgumentException].
 	AUTO {
 		@Override
 		public boolean isAvailable() {
@@ -219,14 +221,22 @@ public enum MustacheProvider {
 		}
 	};
 
-	/// Get configuration class to import.
+	/// Get the name of the Spring configuration class to import for this provider.
 	///
-	/// @return Configuration class.
+	/// A class name is returned, not a class, so that the engine's classes are not loaded
+	/// before the engine is known to be on the classpath.
+	///
+	/// @return Configuration class name.
 	public abstract String configurationClass();
 
-	/// Instantiate compiler using appropriate implementation.
+	/// Create the compiler of this provider, without importing its configuration class.
 	///
-	/// @param applicationContext Application to retrieve dependent beans.
+	/// The [MustacheTemplateLoader] and the [Environment] are retrieved from the application
+	/// context. If the context defines the engine's own bean (a JMustache `Mustache.Compiler`,
+	/// a `Handlebars` instance or a Mustache.java `MustacheFactory`), that bean is used.
+	/// Otherwise, it is created from the environment properties.
+	///
+	/// @param applicationContext Application context, used to retrieve dependent beans.
 	/// @return Mustache compiler.
 	/// @throws Exception If an error occurred while instantiating bean.
 	public MustacheCompiler instantiate(ApplicationContext applicationContext) throws Exception {
@@ -235,7 +245,7 @@ public enum MustacheProvider {
 		return doInstantiate(applicationContext, environment, templateLoader);
 	}
 
-	/// Create mustache compiler to use application context.
+	/// Create the mustache compiler, using the given application context.
 	///
 	/// @param applicationContext The application context, used to retrieve dependencies.
 	/// @param environment Application Context environment.
@@ -254,7 +264,7 @@ public enum MustacheProvider {
 
 	/// Check if implementation is available.
 	///
-	/// @return True if implementation can safely be used, false otherwise.
+	/// @return `true` if this provider can be used, `false` otherwise.
 	public abstract boolean isAvailable();
 
 	/// Logger.
