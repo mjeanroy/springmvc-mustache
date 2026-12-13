@@ -25,28 +25,28 @@ Add the module of the template engine you want to use. It brings both the librar
 <dependency>
   <groupId>com.github.mjeanroy</groupId>
   <artifactId>springmvc-mustache-jmustache</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
 </dependency>
 
 <!-- Or Handlebars.java -->
 <dependency>
   <groupId>com.github.mjeanroy</groupId>
   <artifactId>springmvc-mustache-handlebars</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
 </dependency>
 
 <!-- Or Mustache.java -->
 <dependency>
   <groupId>com.github.mjeanroy</groupId>
   <artifactId>springmvc-mustache-mustachejava</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
 </dependency>
 ```
 
 You can also depend on `springmvc-mustache` directly and add the engine yourself.
 
-The library depends on Spring MVC. Without Spring Boot, declare your own `spring-webmvc` dependency (or import the
-Spring BOM) to choose your Spring version: otherwise, you get the version the library was built with.
+The library depends on Spring MVC, but does not bring it: since 2.1.0, Spring is a `provided` dependency. Without
+Spring Boot, declare your own `spring-webmvc` dependency (or import the Spring BOM).
 
 ## Quick start with Spring MVC
 
@@ -170,6 +170,29 @@ If you clone the repository, you will find samples using:
 - A custom compiler, registered with the Java Service Provider Interface (SPI).
 
 These samples are deliberately simple: each one renders a few small templates. Do not hesitate to submit your own sample.
+
+## Changelog
+
+### 2.1.0
+
+- JMustache: `mustache.jmustache.nullValue` was ignored unless `mustache.jmustache.defaultValue` was also set. It is
+  now applied when it is the only one set: `null` variables render this value, and a missing variable now throws
+  an exception (it rendered an empty string before). Use `defaultValue` to also render missing variables. ([8ed9774](https://github.com/mjeanroy/springmvc-mustache/commit/8ed9774))
+- Spring dependencies (`spring-context`, `spring-web`, `spring-webmvc`) are now `provided`: declare `spring-webmvc`
+  yourself if you don't use Spring Boot (see [Installation](#installation)). ([d872b26](https://github.com/mjeanroy/springmvc-mustache/commit/d872b26))
+- Template names must now resolve under the prefix: a name that leaves it (for example with `..` segments) is
+  rejected. ([ccdf051](https://github.com/mjeanroy/springmvc-mustache/commit/ccdf051))
+- Mustache.java: templates are now only read with the template loader. A template it cannot find is no longer looked
+  up with the default Mustache.java resolution (classpath, file system or URL). ([6da490e](https://github.com/mjeanroy/springmvc-mustache/commit/6da490e))
+- Mustache.java: partial aliases (layouts, `ModelAndMustacheView#addPartial`) are resolved on each rendering, instead
+  of reusing the template compiled with the aliases of a previous rendering. ([f9913dd](https://github.com/mjeanroy/springmvc-mustache/commit/f9913dd))
+- JMustache and Mustache.java customizers are now applied when the compiler is created by `MustacheProvider`. ([1041c8e](https://github.com/mjeanroy/springmvc-mustache/commit/1041c8e))
+- JSP tags: `mustache:render` reports a missing Mustache compiler, and `mustache:parameter` errors use the right tag
+  name. ([0af7584](https://github.com/mjeanroy/springmvc-mustache/commit/0af7584), [17c836a](https://github.com/mjeanroy/springmvc-mustache/commit/17c836a))
+- Logging: a missing template is logged at `DEBUG` level instead of `ERROR`, and the `TRACE` log of the model lists
+  the attribute names only. ([dc6f6bd](https://github.com/mjeanroy/springmvc-mustache/commit/dc6f6bd))
+- Javadoc fixes. ([74b909a](https://github.com/mjeanroy/springmvc-mustache/commit/74b909a), [daf2fef](https://github.com/mjeanroy/springmvc-mustache/commit/daf2fef))
+- Various dependency upgrades.
 
 ## License
 
