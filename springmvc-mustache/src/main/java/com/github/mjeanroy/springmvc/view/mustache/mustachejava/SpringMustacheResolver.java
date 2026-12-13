@@ -26,18 +26,19 @@ package com.github.mjeanroy.springmvc.view.mustache.mustachejava;
 
 import com.github.mjeanroy.springmvc.view.mustache.MustacheTemplateLoader;
 import com.github.mjeanroy.springmvc.view.mustache.commons.lang.ToStringBuilder;
-import com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheTemplateNotFoundException;
 import com.github.mjeanroy.springmvc.view.mustache.logging.Logger;
 import com.github.mjeanroy.springmvc.view.mustache.logging.LoggerFactory;
-import com.github.mustachejava.resolver.DefaultResolver;
+import com.github.mustachejava.MustacheResolver;
 
 import java.io.Reader;
 
 /// Mustache.java resolver that reads templates with a [MustacheTemplateLoader].
 ///
-/// If the template loader cannot find a template, the default Mustache.java resolution
-/// (classpath, then file system) is used.
-public final class SpringMustacheResolver extends DefaultResolver {
+/// Templates are only read with the template loader: if it cannot find a template, the
+/// template is not found. There is no fallback to the default Mustache.java resolution
+/// (classpath, file system, then URL), which would bypass the template loader, its
+/// resource loader and the checks it applies to template names.
+public final class SpringMustacheResolver implements MustacheResolver {
 
 	private static final Logger log = LoggerFactory.getLogger(SpringMustacheResolver.class);
 
@@ -55,16 +56,15 @@ public final class SpringMustacheResolver extends DefaultResolver {
 		this.templateLoader = templateLoader;
 	}
 
+	/// Read the template with the template loader.
+	///
+	/// @param resourceName Template name.
+	/// @return Template reader.
+	/// @throws com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheTemplateNotFoundException If the template does not exist.
 	@Override
 	public Reader getReader(String resourceName) {
 		log.debug("Load template associated to resource: {}", resourceName);
-
-		try {
-			return templateLoader.getTemplate(resourceName);
-		}
-		catch (MustacheTemplateNotFoundException ex) {
-			return super.getReader(resourceName);
-		}
+		return templateLoader.getTemplate(resourceName);
 	}
 
 	@Override

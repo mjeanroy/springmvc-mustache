@@ -310,6 +310,21 @@ class MustacheView_MustacheJava_Test {
 		assertThat(render(fooView)).isEqualTo(fooExpected);
 	}
 
+	@Test
+	void it_should_not_render_template_outside_prefix() {
+		Writer writer = givenWriter();
+		HttpServletRequest request = givenHttpServletRequest();
+		HttpServletResponse response = givenHttpServletResponse(writer);
+
+		templateLoader.setPrefix("/templates/");
+		templateLoader.setSuffix(".template.html");
+		mustacheView.setUrl("/templates/../outside-templates.template.html");
+
+		assertThatThrownBy(() -> mustacheView.renderMergedTemplateModel(model, request, response)).hasRootCauseInstanceOf(
+				MustacheTemplateNotFoundException.class
+		);
+	}
+
 	private String render(MustacheView view) throws Exception {
 		Writer writer = givenWriter();
 		HttpServletRequest request = givenHttpServletRequest();

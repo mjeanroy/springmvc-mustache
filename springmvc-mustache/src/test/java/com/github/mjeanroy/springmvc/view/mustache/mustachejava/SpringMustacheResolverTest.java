@@ -26,8 +26,10 @@ package com.github.mjeanroy.springmvc.view.mustache.mustachejava;
 
 import com.github.mjeanroy.springmvc.view.mustache.MustacheTemplateLoader;
 import com.github.mjeanroy.springmvc.view.mustache.core.DefaultTemplateLoader;
+import com.github.mjeanroy.springmvc.view.mustache.exceptions.MustacheTemplateNotFoundException;
 import com.github.mustachejava.MustacheResolver;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.ResourceLoader;
 
@@ -36,6 +38,10 @@ import java.io.Reader;
 import static com.github.mjeanroy.springmvc.view.mustache.tests.utils.IOTestUtils.read;
 import static com.github.mjeanroy.springmvc.view.mustache.tests.utils.TestUtils.hexIdentity;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class SpringMustacheResolverTest {
 
@@ -54,6 +60,32 @@ class SpringMustacheResolverTest {
 
 		assertThat(result).isNotNull();
 		assertThat(read(result)).isEqualTo("<div>Hello {{name}}</div>");
+	}
+
+	@Test
+	void it_should_fail_if_template_does_not_exist() {
+		ResourceLoader resourceLoader = new DefaultResourceLoader();
+		MustacheTemplateLoader templateLoader = new DefaultTemplateLoader(resourceLoader, "/templates/", ".template.html");
+		MustacheResolver mustacheResolver = new SpringMustacheResolver(templateLoader);
+
+		assertThatThrownBy(() -> mustacheResolver.getReader("does-not-exist"))
+				.isInstanceOf(MustacheTemplateNotFoundException.class)
+				.hasMessage("Mustache template /templates/does-not-exist.template.html does not exist");
+	}
+
+	@Test
+	void it_should_not_fall_back_to_default_mustache_java_resolution() {
+		// A resource loader that finds nothing, while the template exists on the classpath:
+		// the default Mustache.java resolution would find it.
+		ResourceLoader resourceLoader = mock(ResourceLoader.class);
+		when(resourceLoader.getResource(anyString())).thenReturn(new ClassPathResource("does-not-exist"));
+
+		MustacheTemplateLoader templateLoader = new DefaultTemplateLoader(resourceLoader);
+		MustacheResolver mustacheResolver = new SpringMustacheResolver(templateLoader);
+
+		assertThatThrownBy(() -> mustacheResolver.getReader("templates/foo.template.html")).isInstanceOf(
+				MustacheTemplateNotFoundException.class
+		);
 	}
 
 	@Test
