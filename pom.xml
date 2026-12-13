@@ -60,22 +60,17 @@
 	</developers>
 
 	<scm>
-		<connection>scm:git:git@github.com:mjeanroy/springmvc-mustache.git</connection>
-		<developerConnection>scm:git:git@github.com:mjeanroy/springmvc-mustache.git</developerConnection>
+		<connection>scm:git:https://github.com/mjeanroy/springmvc-mustache.git</connection>
+		<developerConnection>scm:git:https://github.com/mjeanroy/springmvc-mustache.git</developerConnection>
 		<url>https://github.com/mjeanroy/springmvc-mustache</url>
 	  <tag>HEAD</tag>
   </scm>
 
 	<distributionManagement>
-		<snapshotRepository>
-			<id>sonatype-nexus-snapshots</id>
-			<name>Sonatype Nexus Snapshots</name>
-			<url>https://oss.sonatype.org/content/repositories/snapshots</url>
-		</snapshotRepository>
 		<repository>
-			<id>sonatype-nexus-staging</id>
-			<name>Nexus Release Repository</name>
-			<url>https://oss.sonatype.org/service/local/staging/deploy/maven2</url>
+			<id>central</id>
+			<name>Sonatype Release Repository</name>
+			<url>https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2</url>
 		</repository>
 	</distributionManagement>
 

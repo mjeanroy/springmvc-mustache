@@ -1,0 +1,123 @@
+##
+# The MIT License (MIT)
+#
+# Copyright (c) 2014-2026 Mickael Jeanroy
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+##
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      releaseVersion:
+        description: "Release version"
+        required: true
+      developmentVersion:
+        description: "Snapshot version (without -SNAPSHOT suffix)"
+        required: true
+      dry_run:
+        description: Run dry-run release
+        required: true
+        type: choice
+        default: 'true'
+        options:
+          - 'true'
+          - 'false'
+
+# The release commits and the tag are pushed with the GITHUB_TOKEN, over HTTPS.
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+
+    runs-on: ubuntu-latest
+
+    # The release secrets are environment secrets: only runs from master (approved if
+    # required reviewers are set) can read them.
+    environment: release
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Keep the token configured: release:prepare pushes the release commits and the tag with it.
+          persist-credentials: true
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 25
+          distribution: 'temurin'
+          check-latest: true
+
+          # ID of the server in the generated settings.xml, must match the publishingServerId
+          # of the central-publishing-maven-plugin.
+          server-id: 'central'
+
+          # Environment variable names for the Central Portal user token.
+          server-username-env-var: MAVEN_USERNAME
+          server-password-env-var: MAVEN_PASSWORD
+
+          # GPG private key to import, and the environment variable name for its passphrase.
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+
+          # Environment variable name for the GPG private key passphrase.
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+
+      # Commits pushed to master must have verified signatures: the release commits and the tag
+      # are signed with an SSH key, registered as a signing key on the GitHub account.
+      - name: Configure Git User
+        run: |
+          git config user.email "mickael.jeanroy@gmail.com"
+          git config user.name "Mickael Jeanroy"
+
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/git_signing_key
+          printf '%s\n' "${GIT_SIGNING_KEY}" > ~/.ssh/git_signing_key
+
+          git config gpg.format ssh
+          git config user.signingkey ~/.ssh/git_signing_key
+          git config commit.gpgsign true
+          git config tag.gpgsign true
+        env:
+          GIT_SIGNING_KEY: ${{ secrets.GIT_SIGNING_KEY }}
+
+      - name: Release
+        run: |
+          ./mvnw -version
+          ./mvnw -B --color always -U \
+            release:prepare \
+            release:perform \
+            -DdryRun="${DRY_RUN}" \
+            -DreleaseVersion="${RELEASE_VERSION}" \
+            -DdevelopmentVersion="${DEVELOPMENT_VERSION}-SNAPSHOT"
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          RELEASE_VERSION: ${{ inputs.releaseVersion }}
+          DEVELOPMENT_VERSION: ${{ inputs.developmentVersion }}
+          MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.OSSRH_TOKEN }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
