@@ -136,17 +136,7 @@ public class JMustacheCompilerFactoryBean extends AbstractFactoryBean<Mustache.C
 		log.debug(" - standardsMode = {}", standardsMode);
 
 		Mustache.Compiler compiler = Mustache.compiler();
-
-		// In JMustache, nullValue and defaultValue set the same value (only defaultValue also
-		// applies it to missing variables), so only one of them can be applied.
-		// The default value of this factory must not hide a null value set explicitly.
-		boolean preferNullValue = nullValueSet && !defaultValueSet;
-		if (!preferNullValue && defaultValue != null) {
-			compiler = compiler.defaultValue(defaultValue);
-		}
-		else if (nullValue != null) {
-			compiler = compiler.nullValue(nullValue);
-		}
+		compiler = applyNullOrDefaultValue(compiler);
 
 		if (emptyStringIsFalse != null) {
 			compiler = compiler.emptyStringIsFalse(emptyStringIsFalse);
@@ -176,6 +166,34 @@ public class JMustacheCompilerFactoryBean extends AbstractFactoryBean<Mustache.C
 			}
 		}
 
+		return compiler;
+	}
+
+	/// Apply either [#nullValue] or [#defaultValue] to the given compiler.
+	///
+	/// In JMustache, both settings set the same value (`defaultValue` also uses it for
+	/// missing variables), so applying one erases the other: only one of them is applied.
+	///
+	/// @param compiler The compiler to configure.
+	/// @return The configured compiler.
+	private Mustache.Compiler applyNullOrDefaultValue(Mustache.Compiler compiler) {
+		// Only the null value was set explicitly: use it, and ignore the built-in default
+		// value of this factory, which would erase it.
+		if (nullValueSet && !defaultValueSet) {
+			return nullValue != null ? compiler.nullValue(nullValue) : compiler;
+		}
+
+		// Otherwise, the default value wins: the one set explicitly, or the built-in one.
+		if (defaultValue != null) {
+			return compiler.defaultValue(defaultValue);
+		}
+
+		// The default value was set to null: use the null value instead.
+		if (nullValue != null) {
+			return compiler.nullValue(nullValue);
+		}
+
+		// Both values are null: keep the JMustache defaults.
 		return compiler;
 	}
 
