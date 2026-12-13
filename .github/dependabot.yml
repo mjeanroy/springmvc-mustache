@@ -55,3 +55,6 @@ updates:
     # equalsverifier >= 4 requires Java 11
     - dependency-name: nl.jqno.equalsverifier:equalsverifier
       update-types: [ "version-update:semver-major" ]
+    # jmustache >= 1.16 requires Java 11
+    - dependency-name: com.samskivert:jmustache
+      update-types: ["version-update:semver-major", "version-update:semver-minor"]
