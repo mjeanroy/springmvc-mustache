@@ -117,12 +117,9 @@ public class MustacheView extends AbstractTemplateView {
 		if (log.isDebugEnabled()) {
 			log.debug("Render template {}", viewLayoutName());
 
-			if (log.isTraceEnabled()) {
-				log.trace("Using model: ");
-				for (Map.Entry<String, Object> entry : model.entrySet()) {
-					log.trace("  => {} = {}", entry.getKey(), entry.getValue());
-				}
-			}
+			// Log the model attribute names only: values may contain sensitive data, such as
+			// personal data or CSRF tokens.
+			log.trace("Using model attributes: {}", model.keySet());
 		}
 
 		response.setContentType(getContentType());

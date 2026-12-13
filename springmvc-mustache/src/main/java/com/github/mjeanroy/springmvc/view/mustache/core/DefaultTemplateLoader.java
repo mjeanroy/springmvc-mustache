@@ -167,7 +167,9 @@ public final class DefaultTemplateLoader implements MustacheTemplateLoader {
 		final Resource resource = resourceLoader.getResource(templateName);
 
 		if (!resource.exists()) {
-			log.error("Mustache template '{}' does not exist, template is not found", templateName);
+			// Debug only: the exception reports the missing template, and a user who can choose
+			// the template name (with a view name built from the request) could flood the logs.
+			log.debug("Mustache template '{}' does not exist, template is not found", templateName);
 			throw new MustacheTemplateNotFoundException(templateName);
 		}
 
